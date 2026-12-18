@@ -10,8 +10,25 @@
   </div>
   <div class="actions">
     @if($order->project)<a class="btn" href="{{ route('projects.show', $order->project) }}">{{ __('Project') }} {{ $order->project->code }}</a>@endif
+    @if($u->canDo('delivery.manage') && $order->lines->where('item_group', 'product')->contains(fn ($l) => $l->qtyOutstanding() > 0) && $order->status !== 'cancelled')<a class="btn primary" href="{{ route('delivery.create', ['order' => $order->id]) }}">{{ __('Make DO') }}</a>@endif
+    @can('invoices.manage')
+      <details class="panel" style="display:inline-block"><summary>{{ __('Proforma (PI)') }}</summary>
+        <form method="POST" action="{{ route('invoices.proforma', $order) }}" class="stack" style="margin-top:8px">@csrf
+          <select name="payment_term_id" aria-label="{{ __('Payment term') }}"><option value="">{{ __('Whole order (100%)') }}</option>@foreach($order->paymentTerms as $t)<option value="{{ $t->id }}">{{ $t->label }} ({{ +$t->percent }}%)</option>@endforeach</select>
+          <input type="date" name="date" value="{{ now()->toDateString() }}" required aria-label="{{ __('Date') }}">
+          <button class="btn small primary">{{ __('Issue PI') }}</button>
+        </form></details>
+      <details class="panel" style="display:inline-block"><summary>{{ __('Invoice') }}</summary>
+        <form method="POST" action="{{ route('invoices.store', $order) }}" class="stack" style="margin-top:8px">@csrf
+          <input type="date" name="date" value="{{ now()->toDateString() }}" required aria-label="{{ __('Date') }}">
+          @if($order->customer->invoice_per_do)<select name="delivery_order_id" aria-label="DO"><option value="">{{ __('Everything delivered') }}</option>@foreach($order->deliveryOrders->whereIn('status', ['issued', 'signed']) as $d)<option value="{{ $d->id }}">{{ $d->number }}</option>@endforeach</select>@endif
+          @if($u->isSuperuser())<label class="check small"><input type="checkbox" name="allow_partial" value="1"> {{ __('Allow partial invoice') }}</label>@endif
+          <button class="btn small primary">{{ __('Issue invoice') }}</button>
+        </form></details>
+    @endcan
   </div>
 </div>
+@error('order')<div class="alert error">{{ $message }}</div>@enderror
 @if($order->overdue_override)<div class="alert info">{{ __('Saved with superuser override for overdue invoices.') }}</div>@endif
 
 <div class="grid grid-4" style="margin-bottom:16px">
@@ -53,10 +70,10 @@
     @endcan
   </div></div>
   <div class="card"><div class="card-head"><h2>{{ __('Delivery orders') }}</h2></div><div class="card-body">
-    @forelse($order->deliveryOrders as $d)<div class="mono">{{ $d->number }} @include('partials.doc-status', ['status' => $d->status])</div>@empty<span class="muted">{{ __('No DO yet.') }}</span>@endforelse
+    @forelse($order->deliveryOrders as $d)<div class="mono">@if($u->canDo('delivery.manage'))<a href="{{ route('delivery.show', $d) }}">{{ $d->number ?? '#'.$d->id }}</a>@else{{ $d->number }}@endif @include('partials.doc-status', ['status' => $d->status])</div>@empty<span class="muted">{{ __('No DO yet.') }}</span>@endforelse
   </div></div>
   <div class="card"><div class="card-head"><h2>{{ __('Invoices') }}</h2></div><div class="card-body">
-    @forelse($order->invoices as $inv)<div class="mono">{{ $inv->number }} · {{ idr($inv->total) }} @include('partials.doc-status', ['status' => $inv->status])</div>@empty<span class="muted">{{ __('No invoice yet.') }}</span>@endforelse
+    @forelse($order->invoices as $inv)<div class="mono">{{ $inv->isProforma() ? 'PI' : 'INV' }} @if($u->canDo('invoices.manage'))<a href="{{ route('invoices.show', $inv) }}">{{ $inv->number }}</a>@else{{ $inv->number }}@endif · {{ idr($inv->total) }} @include('partials.doc-status', ['status' => $inv->status])</div>@empty<span class="muted">{{ __('No invoice yet.') }}</span>@endforelse
   </div></div>
 </div>
 @endsection

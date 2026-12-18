@@ -18,5 +18,8 @@ class DeliveryOrder extends Model
     public function project() { return $this->belongsTo(Project::class); }
     public function purchaseOrder() { return $this->belongsTo(PurchaseOrder::class); }
     public function lines() { return $this->hasMany(DeliveryOrderLine::class); }
+    public function invoices() { return $this->hasMany(Invoice::class); }
+    public function creator() { return $this->belongsTo(User::class, 'created_by'); }
+    public function site() { return $this->belongsTo(CustomerSite::class, 'site_id'); }
     public function attachments() { return $this->morphMany(Attachment::class, 'attachable'); }
 }

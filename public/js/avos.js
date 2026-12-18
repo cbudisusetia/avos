@@ -120,3 +120,8 @@ document.addEventListener('change', function (e) {
 document.addEventListener('click', function (e) {
   if (e.target.closest('[data-print]')) window.print();
 });
+
+// Submit the form when a select changes: <select data-autosubmit>
+document.addEventListener('change', function (e) {
+  if (e.target.hasAttribute && e.target.hasAttribute('data-autosubmit') && e.target.form) e.target.form.submit();
+});

@@ -17,8 +17,9 @@
       ['supplier-invoices.index', __('Supplier invoices'), 'file', $u->canDo('purchasing.manage'), 'supplier-invoices.*'],
       ['receiving.index', __('Receive goods'), 'truck', $u->canDo('stock.receive'), 'receiving.*'],
       ['stock.index', __('Stock'), 'box', $u->canDo('stock.browse'), 'stock.*'],
-      [null, __('Delivery orders'), 'truck', $u->canDo('delivery.manage'), null],
-      [null, __('Invoices'), 'receipt', $u->canDo('invoices.manage'), null],
+      ['delivery.index', __('Delivery orders'), 'truck', $u->canDo('delivery.manage'), 'delivery.*'],
+      ['invoices.index', __('Invoices'), 'receipt', $u->canDo('invoices.manage'), 'invoices.*'],
+      ['payments.index', __('Customer payments'), 'list', $u->canDo('payments.manage'), 'payments.*'],
       [null, __('Warranty & service'), 'wrench', $u->canDo('customers.view'), null],
     ],
     __('Master data') => [

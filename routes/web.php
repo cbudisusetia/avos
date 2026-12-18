@@ -2,6 +2,10 @@
 
 use App\Http\Controllers\ApprovalController;
 use App\Http\Controllers\AttachmentController;
+use App\Http\Controllers\BastController;
+use App\Http\Controllers\DeliveryOrderController;
+use App\Http\Controllers\InvoiceController;
+use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\QuotationController;
 use App\Http\Controllers\SalesOrderController;
@@ -127,10 +131,44 @@ Route::middleware('auth')->group(function () {
     Route::put('projects/{project}', [ProjectController::class, 'update'])->name('projects.update');
     Route::get('files/{attachment}', [AttachmentController::class, 'show'])->name('attachments.show');
 
+    // Delivery, billing, BAST
+    Route::middleware('can:delivery.manage')->group(function () {
+        Route::get('delivery', [DeliveryOrderController::class, 'index'])->name('delivery.index');
+        Route::get('delivery/create', [DeliveryOrderController::class, 'create'])->name('delivery.create');
+        Route::post('delivery', [DeliveryOrderController::class, 'store'])->name('delivery.store');
+        Route::get('delivery/{delivery}', [DeliveryOrderController::class, 'show'])->name('delivery.show');
+        Route::get('delivery/{delivery}/print', [DeliveryOrderController::class, 'print'])->name('delivery.print');
+        Route::post('delivery/{delivery}/sign', [DeliveryOrderController::class, 'sign'])->name('delivery.sign');
+        Route::post('delivery/{delivery}/cancel', [DeliveryOrderController::class, 'cancel'])->name('delivery.cancel');
+    });
+    Route::middleware('can:invoices.manage')->group(function () {
+        Route::get('invoices', [InvoiceController::class, 'index'])->name('invoices.index');
+        Route::get('invoices/{invoice}', [InvoiceController::class, 'show'])->name('invoices.show');
+        Route::get('invoices/{invoice}/print', [InvoiceController::class, 'print'])->name('invoices.print');
+        Route::post('orders/{order}/proforma', [InvoiceController::class, 'proforma'])->name('invoices.proforma');
+        Route::post('orders/{order}/invoice', [InvoiceController::class, 'store'])->name('invoices.store');
+        Route::post('invoices/{invoice}/convert', [InvoiceController::class, 'convert'])->name('invoices.convert');
+        Route::put('invoices/{invoice}/faktur', [InvoiceController::class, 'faktur'])->name('invoices.faktur');
+        Route::put('invoices/{invoice}/withholdings/{withholding}', [InvoiceController::class, 'withholding'])->name('invoices.withholding');
+        Route::post('invoices/{invoice}/cancel', [InvoiceController::class, 'cancel'])->name('invoices.cancel');
+    });
+    Route::middleware('can:payments.manage')->group(function () {
+        Route::get('payments', [PaymentController::class, 'index'])->name('payments.index');
+        Route::get('payments/create', [PaymentController::class, 'create'])->name('payments.create');
+        Route::post('payments', [PaymentController::class, 'store'])->name('payments.store');
+    });
+    Route::get('projects/{project}/bast/create', [BastController::class, 'create'])->name('bast.create');
+    Route::post('projects/{project}/bast', [BastController::class, 'store'])->name('bast.store');
+    Route::get('bast/{bast}', [BastController::class, 'show'])->name('bast.show');
+    Route::get('bast/{bast}/print', [BastController::class, 'print'])->name('bast.print');
+    Route::post('bast/{bast}/sign', [BastController::class, 'sign'])->name('bast.sign');
+
     Route::middleware('can:approvals.decide')->group(function () {
         Route::get('approvals', [ApprovalController::class, 'index'])->name('approvals.index');
         Route::post('quotations/{quotation}/approve', [QuotationController::class, 'approve'])->name('quotations.approve');
         Route::post('quotations/{quotation}/reject', [QuotationController::class, 'reject'])->name('quotations.reject');
+        Route::post('delivery/{delivery}/approve', [DeliveryOrderController::class, 'approve'])->name('delivery.approve');
+        Route::post('delivery/{delivery}/reject', [DeliveryOrderController::class, 'reject'])->name('delivery.reject');
         Route::post('purchase-orders/{purchaseOrder}/approve', [PurchaseOrderController::class, 'approve'])->name('purchase-orders.approve');
         Route::post('purchase-orders/{purchaseOrder}/reject', [PurchaseOrderController::class, 'reject'])->name('purchase-orders.reject');
     });

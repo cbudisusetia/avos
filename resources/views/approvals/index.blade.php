@@ -10,7 +10,7 @@
       <tr>
         <td class="nowrap small">{{ $r->created_at->format('d M Y H:i') }}</td>
         <td><span class="badge amber">{{ __(\Illuminate\Support\Str::headline($r->type)) }}</span></td>
-        <td>@if($r->approvable instanceof \App\Models\PurchaseOrder)<a href="{{ route('purchase-orders.show', $r->approvable) }}">{{ __('Supplier PO draft #:id', ['id' => $r->approvable->id]) }}</a> · {{ $r->approvable->supplier->name }} · {{ idr($r->approvable->total) }}@elseif($r->approvable instanceof \App\Models\Quotation)<a href="{{ route('quotations.show', $r->approvable) }}">{{ __('Quotation draft #:id', ['id' => $r->approvable->id]) }}</a> · {{ $r->approvable->customer->name }} · {{ idr($r->approvable->total) }}@else{{ class_basename($r->approvable_type) }} #{{ $r->approvable_id }}@endif</td>
+        <td>@if($r->approvable instanceof \App\Models\PurchaseOrder)<a href="{{ route('purchase-orders.show', $r->approvable) }}">{{ __('Supplier PO draft #:id', ['id' => $r->approvable->id]) }}</a> · {{ $r->approvable->supplier->name }} · {{ idr($r->approvable->total) }}@elseif($r->approvable instanceof \App\Models\Quotation)<a href="{{ route('quotations.show', $r->approvable) }}">{{ __('Quotation draft #:id', ['id' => $r->approvable->id]) }}</a> · {{ $r->approvable->customer->name }} · {{ idr($r->approvable->total) }}@elseif($r->approvable instanceof \App\Models\DeliveryOrder)<a href="{{ route('delivery.show', $r->approvable) }}">{{ __('DO draft #:id', ['id' => $r->approvable->id]) }}</a> · {{ $r->approvable->customer->name }}@else{{ class_basename($r->approvable_type) }} #{{ $r->approvable_id }}@endif</td>
         <td class="small">{{ $r->reason }}</td>
         <td class="small">{{ $r->requester?->name }}</td>
       </tr>

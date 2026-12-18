@@ -12,7 +12,8 @@
     <h1><span class="mono">{{ $project->code }}</span> · {{ $project->name }}</h1>
     <div class="sub">{{ $project->customer->name }} @if($project->site) · {{ $project->site->name }} @endif · PM: {{ $project->pm?->name ?? __('not set') }} · {{ __('AM') }}: {{ $project->accountManagers->pluck('name')->join(', ') ?: '-' }}</div>
   </div>
-  <div class="actions"><span class="badge blue">{{ $statuses[$project->status] ?? $project->status }}</span></div>
+  <div class="actions"><span class="badge blue">{{ $statuses[$project->status] ?? $project->status }}</span>
+    @if($u->isSuperuser() || $project->pm_user_id === $u->id)<a class="btn primary" href="{{ route('bast.create', $project) }}">{{ __('New BAST') }}</a>@endif</div>
 </div>
 
 <div class="grid grid-4" style="margin-bottom:16px">
@@ -34,9 +35,9 @@
     <tbody>@forelse($reserved as $s)<tr><td class="mono">{{ $s->product->part_no }}</td><td class="mono">{{ $s->serial_no ?? '-' }}</td><td class="small">{{ $s->received_date?->format('d M Y') }}</td></tr>@empty<tr><td colspan="3" class="empty">{{ __('Nothing reserved.') }}</td></tr>@endforelse</tbody>
   </table></div></div>
   <div class="card"><div class="card-head"><h2>{{ __('DO, invoices and BAST') }}</h2></div><div class="card-body">
-    @foreach($project->deliveryOrders as $d)<div>DO <span class="mono">{{ $d->number }}</span></div>@endforeach
-    @foreach($project->invoices as $inv)<div>{{ $inv->type === 'proforma' ? 'PI' : 'INV' }} <span class="mono">{{ $inv->number }}</span> · {{ idr($inv->total) }}</div>@endforeach
-    @foreach($project->basts as $b)<div>BAST <span class="mono">{{ $b->number }}</span></div>@endforeach
+    @foreach($project->deliveryOrders as $d)<div>DO @if($u->canDo('delivery.manage'))<a class="mono" href="{{ route('delivery.show', $d) }}">{{ $d->number ?? '#'.$d->id }}</a>@else<span class="mono">{{ $d->number }}</span>@endif @include('partials.doc-status', ['status' => $d->status])</div>@endforeach
+    @foreach($project->invoices as $inv)<div>{{ $inv->type === 'proforma' ? 'PI' : 'INV' }} @if($u->canDo('invoices.manage'))<a class="mono" href="{{ route('invoices.show', $inv) }}">{{ $inv->number }}</a>@else<span class="mono">{{ $inv->number }}</span>@endif · {{ idr($inv->total) }} @include('partials.doc-status', ['status' => $inv->status])</div>@endforeach
+    @foreach($project->basts as $b)<div>BAST <a class="mono" href="{{ route('bast.show', $b) }}">{{ $b->number }}</a> @include('partials.doc-status', ['status' => $b->status])</div>@endforeach
     @if($project->deliveryOrders->isEmpty() && $project->invoices->isEmpty() && $project->basts->isEmpty())<span class="muted">{{ __('Nothing issued yet.') }}</span>@endif
   </div></div>
 </div>
