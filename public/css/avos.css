@@ -38,6 +38,7 @@ h3 { font-size: 14px; font-weight: 700; }
 .small { font-size: 12px; }
 .mono { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 13px; }
 .right { text-align: right; }
+h1.mono { font-size: 22px; }
 .nowrap { white-space: nowrap; }
 
 /* Shell */
@@ -76,7 +77,7 @@ h3 { font-size: 14px; font-weight: 700; }
   display: flex; align-items: center; gap: 12px; padding: 0 24px; position: sticky; top: 0; z-index: 5;
 }
 .topbar .spacer { flex: 1; }
-.menu-toggle { display: none; }
+.btn.menu-toggle { display: none; }
 .lang-switch a { padding: 4px 8px; border-radius: 6px; color: var(--muted); font-weight: 600; font-size: 12px; }
 .lang-switch a.on { background: var(--blue-soft); color: var(--blue); }
 .content { padding: 24px; max-width: 1320px; width: 100%; }
@@ -184,7 +185,7 @@ details.panel[open] summary { margin-bottom: 12px; }
 @media (max-width: 960px) {
   .sidebar { position: fixed; left: -260px; z-index: 20; transition: left .2s; }
   body.nav-open .sidebar { left: 0; }
-  .menu-toggle { display: inline-flex; }
+  .btn.menu-toggle { display: inline-flex; }
   .grid-3, .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .content { padding: 16px; }
 }

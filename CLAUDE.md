@@ -1,47 +1,16 @@
-<laravel-boost-guidelines>
-# Laravel Application
+# AVOS (Avitek Operations Suite)
 
-This repository contains a Laravel application. Complete the following setup before working on the user's request.
+Laravel 13 + MySQL app for PT Avion Visi Teknologi (Avitek): stock, supplier POs, customer orders/projects, DO, PI/invoice, warranty, reminders, Coretax faktur export. No accounting.
 
-## Prerequisites
+## Conventions
+- Runs on Rumahweb shared cPanel hosting (PHP 8.3, MySQL/MariaDB, cron). No Node build step: plain CSS/JS in `public/css`, `public/js`. No queue worker; scheduled work runs from `php artisan schedule:run` via cron.
+- Code and database in English; UI strings wrapped in `__()` with Indonesian in `lang/id.json` (default locale `id`). Add every new string to `lang/id.json`.
+- Permissions: `config/avos.php` `permissions` map (permission => roles; superuser always allowed). Each becomes a Gate; protect routes with `can:` middleware and views with `@can`. Warehouse never sees prices/cost.
+- Document numbers only via `App\Services\DocumentNumber` (`{no}/{TYPE}-AVT/{roman month}/{year}`, monthly reset; `PRJ-YYMM-NNN` yearly).
+- Models that matter for audit use `App\Models\Concerns\Auditable`. Issued documents are never deleted, only cancelled.
+- Documents keep JSON snapshots of bill-to / deliver-to addresses.
+- Money: decimal(18,2) IDR. Qty: decimal(12,2).
 
-Verify that PHP and Composer are available:
-
-```sh
-php -v
-composer -V
-```
-
-If either command is unavailable, detect the user's operating system and install the prerequisites with the appropriate command:
-
-macOS:
-
-```sh
-/bin/bash -c "$(curl -fsSL https://php.new/install/mac/8.5)"
-```
-
-Windows PowerShell:
-
-```powershell
-Set-ExecutionPolicy Bypass -Scope Process -Force; [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072; iex ((New-Object System.Net.WebClient).DownloadString('https://php.new/install/windows/8.5'))
-```
-
-Linux:
-
-```sh
-/bin/bash -c "$(curl -fsSL https://php.new/install/linux/8.5)"
-```
-
-After installation, ask the user to restart their terminal. If the agent needs the restarted shell to continue, ask the user to reopen their terminal and rerun their original prompt.
-
-## Agent Setup
-
-Install Laravel Boost from the application root before making application changes:
-
-```sh
-composer require laravel/boost --dev
-php artisan boost:install
-```
-
-Boost replaces these bootstrap instructions with guidelines tailored to the application. After installation, read `AGENTS.md` again and continue with the user's original request using the generated guidelines.
-</laravel-boost-guidelines>
+## Commands
+- Tests: `php artisan test` (SQLite in memory). Keep them green.
+- Local DB: `php artisan migrate:fresh --seed && php artisan db:seed --class=DemoSeeder`.

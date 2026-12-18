@@ -56,7 +56,7 @@ class User extends Authenticatable
     /** Permission check against config/avos.php permission map. */
     public function canDo(string $permission): bool
     {
-        $allowed = config("avos.permissions.$permission");
+        $allowed = config('avos.permissions')[$permission] ?? null;
         if ($allowed === null) {
             return false;
         }
