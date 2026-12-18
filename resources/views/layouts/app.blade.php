@@ -1,5 +1,6 @@
 @php
   $u = auth()->user();
+  $pendingApprovals = $u->canDo('approvals.decide') ? \App\Models\ApprovalRequest::where('status', 'pending')->count() : 0;
   $nav = [
     __('Overview') => [
       ['dashboard', __('Dashboard'), 'home', true, 'dashboard'],
@@ -11,8 +12,11 @@
       [null, __('Demo units'), 'presentation', $u->canDo('demo.manage'), null],
     ],
     __('Operations') => [
-      [null, __('Supplier POs'), 'receipt', $u->canDo('purchasing.manage'), null],
-      [null, __('Stock'), 'box', $u->canDo('stock.browse'), null],
+      ['approvals.index', __('Approvals'), 'shield', $u->canDo('approvals.decide'), 'approvals.*', $pendingApprovals],
+      ['purchase-orders.index', __('Supplier POs'), 'receipt', $u->canDo('purchasing.manage'), 'purchase-orders.*'],
+      ['supplier-invoices.index', __('Supplier invoices'), 'file', $u->canDo('purchasing.manage'), 'supplier-invoices.*'],
+      ['receiving.index', __('Receive goods'), 'truck', $u->canDo('stock.receive'), 'receiving.*'],
+      ['stock.index', __('Stock'), 'box', $u->canDo('stock.browse'), 'stock.*'],
       [null, __('Delivery orders'), 'truck', $u->canDo('delivery.manage'), null],
       [null, __('Invoices'), 'receipt', $u->canDo('invoices.manage'), null],
       [null, __('Warranty & service'), 'wrench', $u->canDo('customers.view'), null],
@@ -59,9 +63,10 @@
         @if ($visible)
           <div class="nav-group">
             <div class="nav-group-title">{{ $group }}</div>
-            @foreach ($visible as [$route, $label, $icon, $allowed, $pattern])
+            @foreach ($visible as $item)
+              @php [$route, $label, $icon, $allowed, $pattern] = $item; $count = $item[5] ?? 0; @endphp
               @if ($route)
-                <a href="{{ route($route) }}" class="{{ request()->routeIs($pattern) ? 'active' : '' }}" @if(request()->routeIs($pattern)) aria-current="page" @endif><x-icon :name="$icon"/>{{ $label }}</a>
+                <a href="{{ route($route) }}" class="{{ request()->routeIs($pattern) ? 'active' : '' }}" @if(request()->routeIs($pattern)) aria-current="page" @endif><x-icon :name="$icon"/>{{ $label }}@if($count)<span class="badge orange">{{ $count }}</span>@endif</a>
               @else
                 <a class="disabled" aria-disabled="true"><x-icon :name="$icon"/>{{ $label }}<span class="badge">{{ __('soon') }}</span></a>
               @endif

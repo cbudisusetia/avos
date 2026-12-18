@@ -1,6 +1,11 @@
 <?php
 
+use App\Http\Controllers\ApprovalController;
 use App\Http\Controllers\AuditLogController;
+use App\Http\Controllers\GoodsReceiptController;
+use App\Http\Controllers\PurchaseOrderController;
+use App\Http\Controllers\StockController;
+use App\Http\Controllers\SupplierInvoiceController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Auth\ResetPasswordController;
@@ -72,6 +77,42 @@ Route::middleware('auth')->group(function () {
         Route::get('brands', [BrandController::class, 'index'])->name('brands.index');
         Route::post('brands', [BrandController::class, 'store'])->name('brands.store');
         Route::put('brands/{brand}', [BrandController::class, 'update'])->name('brands.update');
+    });
+
+    // Purchasing
+    Route::middleware('can:purchasing.manage')->group(function () {
+        Route::get('purchase-orders', [PurchaseOrderController::class, 'index'])->name('purchase-orders.index');
+        Route::get('purchase-orders/create', [PurchaseOrderController::class, 'create'])->name('purchase-orders.create');
+        Route::post('purchase-orders', [PurchaseOrderController::class, 'store'])->name('purchase-orders.store');
+        Route::get('purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'show'])->name('purchase-orders.show');
+        Route::get('purchase-orders/{purchaseOrder}/edit', [PurchaseOrderController::class, 'edit'])->name('purchase-orders.edit');
+        Route::put('purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'update'])->name('purchase-orders.update');
+        Route::post('purchase-orders/{purchaseOrder}/submit', [PurchaseOrderController::class, 'submit'])->name('purchase-orders.submit');
+        Route::post('purchase-orders/{purchaseOrder}/sent', [PurchaseOrderController::class, 'markSent'])->name('purchase-orders.sent');
+        Route::post('purchase-orders/{purchaseOrder}/cancel', [PurchaseOrderController::class, 'cancel'])->name('purchase-orders.cancel');
+        Route::put('purchase-orders/{purchaseOrder}/lines/{line}/eta', [PurchaseOrderController::class, 'updateEta'])->name('purchase-orders.eta');
+        Route::get('purchase-orders/{purchaseOrder}/print', [PurchaseOrderController::class, 'print'])->name('purchase-orders.print');
+        Route::post('purchase-orders/{purchaseOrder}/supplier-invoices', [SupplierInvoiceController::class, 'store'])->name('supplier-invoices.store');
+        Route::get('supplier-invoices', [SupplierInvoiceController::class, 'index'])->name('supplier-invoices.index');
+        Route::post('supplier-invoices/{supplierInvoice}/payments', [SupplierInvoiceController::class, 'pay'])->name('supplier-invoices.pay');
+    });
+    Route::middleware('can:approvals.decide')->group(function () {
+        Route::get('approvals', [ApprovalController::class, 'index'])->name('approvals.index');
+        Route::post('purchase-orders/{purchaseOrder}/approve', [PurchaseOrderController::class, 'approve'])->name('purchase-orders.approve');
+        Route::post('purchase-orders/{purchaseOrder}/reject', [PurchaseOrderController::class, 'reject'])->name('purchase-orders.reject');
+    });
+
+    // Warehouse
+    Route::middleware('can:stock.receive')->group(function () {
+        Route::get('receiving', [GoodsReceiptController::class, 'index'])->name('receiving.index');
+        Route::get('receiving/{purchaseOrder}', [GoodsReceiptController::class, 'create'])->name('receiving.create');
+        Route::post('receiving/{purchaseOrder}', [GoodsReceiptController::class, 'store'])->name('receiving.store');
+    });
+    Route::middleware('can:stock.browse')->group(function () {
+        Route::get('stock', [StockController::class, 'index'])->name('stock.index');
+        Route::get('stock/incoming', [StockController::class, 'incoming'])->name('stock.incoming');
+        Route::get('stock/serial', [StockController::class, 'serial'])->name('stock.serial');
+        Route::get('stock/{product}', [StockController::class, 'show'])->name('stock.show');
     });
 
     // Administration (superuser)

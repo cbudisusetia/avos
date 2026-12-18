@@ -60,7 +60,7 @@ return [
         'warehouses.manage' => [],
 
         'stock.browse' => ['warehouse', 'operations'], // full stock list + serial search
-        'stock.receive' => ['warehouse'],
+        'stock.receive' => ['warehouse', 'operations'],
         'stock.adjust' => ['warehouse'],
 
         'quotations.manage' => ['sales'],

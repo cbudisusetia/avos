@@ -199,3 +199,10 @@ details.panel[open] summary { margin-bottom: 12px; }
   .sidebar, .topbar, .actions, .filters { display: none !important; }
   .content { padding: 0; }
 }
+
+[hidden] { display: none !important; }
+.grow { flex: 1; }
+.lines-table { min-width: 1180px; }
+.lines-table td { padding: 8px 6px; }
+.lines-table input[data-qty] { min-width: 70px; }
+.lines-table input[data-uom] { min-width: 80px; }

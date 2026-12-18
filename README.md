@@ -9,8 +9,8 @@ Stack: Laravel 13, PHP 8.3, MySQL / MariaDB. No Node build needed.
 | Phase | Scope | Status |
 |---|---|---|
 | 1 | Database schema (all modules), sign-in, users and roles, EN/ID UI, master data | done |
-| 2 | Supplier POs with approval and ETA, goods receipt with serials, stock | next |
-| 3 | Quotations with approval, customer POs, projects, DO, PI, invoices, payments | planned |
+| 2 | Supplier POs with approval and ETA, goods receipt with serials, stock, supplier invoices | done |
+| 3 | Quotations with approval, customer POs, projects, DO, PI, invoices, payments | next |
 | 4 | Warranty/service, reminders (email, WhatsApp), Coretax export, dashboard, Excel export | planned |
 | 5 | Excel data import, go-live, 2FA | planned |
 
