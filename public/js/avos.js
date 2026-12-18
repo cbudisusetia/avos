@@ -29,7 +29,7 @@ document.addEventListener('change', function (e) {
   var sel = e.target.getAttribute && e.target.getAttribute('data-toggle-target');
   if (sel) {
     var el = document.querySelector(sel);
-    if (el) el.hidden = !e.target.checked;
+    if (el) el.hidden = e.target.hasAttribute('data-toggle-off') ? e.target.checked : !e.target.checked;
   }
 });
 
@@ -44,19 +44,34 @@ document.addEventListener('change', function (e) {
   var ppnRate = parseFloat(form.getAttribute('data-ppn') || '11') / 100;
   var fmt = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 });
   var next = body.querySelectorAll('[data-line]').length + 1000;
+  var minMargin = parseFloat(form.getAttribute('data-min-margin') || '10');
 
   function num(v) { var n = parseFloat(v); return isNaN(n) ? 0 : n; }
   function recalc() {
-    var sub = 0;
+    var sub = 0, cost = 0;
     body.querySelectorAll('[data-line]').forEach(function (row) {
-      var t = num(row.querySelector('[data-qty]').value) * num(row.querySelector('[data-cost]').value);
-      sub += t;
+      var q = num(row.querySelector('[data-qty]').value);
+      var priceEl = row.querySelector('[data-price]');
+      var discEl = row.querySelector('[data-disc]');
+      var c = num(row.querySelector('[data-cost]').value);
+      var t = q * (priceEl ? num(priceEl.value) : c) - (discEl ? num(discEl.value) : 0);
+      sub += t; cost += q * c;
       row.querySelector('[data-line-total]').textContent = 'Rp ' + fmt.format(t);
+      var m = row.querySelector('[data-line-margin]');
+      if (m) {
+        var pct = t > 0 && c > 0 ? ((t - q * c) / t * 100) : null;
+        m.textContent = pct === null ? '-' : pct.toFixed(1) + '%';
+        m.style.color = pct === null ? '' : (pct < 0 ? 'var(--red)' : (pct < minMargin ? 'var(--amber)' : 'var(--green)'));
+      }
     });
-    var ppn = Math.round(sub * ppnRate * 100) / 100;
+    var totalDisc = form.querySelector('[data-total-disc]');
+    var dpp = sub - (totalDisc ? num(totalDisc.value) : 0);
+    var ppn = Math.round(dpp * ppnRate * 100) / 100;
     form.querySelector('[data-subtotal]').textContent = 'Rp ' + fmt.format(sub);
     form.querySelector('[data-ppn-amount]').textContent = 'Rp ' + fmt.format(ppn);
-    form.querySelector('[data-total]').textContent = 'Rp ' + fmt.format(sub + ppn);
+    form.querySelector('[data-total]').textContent = 'Rp ' + fmt.format(dpp + ppn);
+    var mEl = form.querySelector('[data-margin]');
+    if (mEl) mEl.textContent = dpp > 0 && cost > 0 ? 'Rp ' + fmt.format(dpp - cost) + ' (' + ((dpp - cost) / dpp * 100).toFixed(1) + '%)' : '-';
   }
   form.addEventListener('input', recalc);
   form.addEventListener('change', function (e) {
@@ -68,6 +83,21 @@ document.addEventListener('change', function (e) {
         if (!d.value) d.value = item.name || '';
         if (!b.value) b.value = item.brand || '';
         if (item.uom) u.value = item.uom;
+        var g = row.querySelector('select[name$="[item_group]"]'); if (g && item.group) g.value = item.group;
+        var pr = row.querySelector('[data-price]'); if (pr && !pr.value && item.price) pr.value = item.price;
+        var co = row.querySelector('[data-cost]');
+        if (co && item.cost && !co.value && item.cost.avg) co.value = item.cost.avg;
+        var hint = row.querySelector('[data-cost-hint]');
+        if (hint && item.cost) {
+          var parts = [];
+          if (item.cost.avg) parts.push((item.cost.basis === 'manual' ? 'manual ' : 'avg ') + fmt.format(item.cost.avg));
+          if (item.cost.last) parts.push('last ' + fmt.format(item.cost.last.cost) + ' ' + item.cost.last.supplier);
+          if (item.cost.min) parts.push('min ' + fmt.format(item.cost.min.cost));
+          if (item.cost.max) parts.push('max ' + fmt.format(item.cost.max.cost));
+          hint.textContent = parts.join(' · ');
+        }
+        var st = row.querySelector('[data-stock]');
+        if (st && item.stock) st.textContent = 'Stock: free ' + item.stock.free + ', incoming ' + item.stock.incoming + (item.stock.next_eta ? ' (ETA ' + item.stock.next_eta + ')' : '');
       }
     }
     recalc();

@@ -1,6 +1,10 @@
 <?php
 
 use App\Http\Controllers\ApprovalController;
+use App\Http\Controllers\AttachmentController;
+use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\QuotationController;
+use App\Http\Controllers\SalesOrderController;
 use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\GoodsReceiptController;
 use App\Http\Controllers\PurchaseOrderController;
@@ -96,8 +100,37 @@ Route::middleware('auth')->group(function () {
         Route::get('supplier-invoices', [SupplierInvoiceController::class, 'index'])->name('supplier-invoices.index');
         Route::post('supplier-invoices/{supplierInvoice}/payments', [SupplierInvoiceController::class, 'pay'])->name('supplier-invoices.pay');
     });
+    // Sales: quotations, customer POs, projects
+    Route::middleware('can:quotations.manage')->group(function () {
+        Route::get('quotations', [QuotationController::class, 'index'])->name('quotations.index');
+        Route::get('quotations/create', [QuotationController::class, 'create'])->name('quotations.create');
+        Route::post('quotations', [QuotationController::class, 'store'])->name('quotations.store');
+        Route::get('quotations/{quotation}', [QuotationController::class, 'show'])->name('quotations.show');
+        Route::get('quotations/{quotation}/edit', [QuotationController::class, 'edit'])->name('quotations.edit');
+        Route::put('quotations/{quotation}', [QuotationController::class, 'update'])->name('quotations.update');
+        Route::post('quotations/{quotation}/submit', [QuotationController::class, 'submit'])->name('quotations.submit');
+        Route::post('quotations/{quotation}/sent', [QuotationController::class, 'markSent'])->name('quotations.sent');
+        Route::post('quotations/{quotation}/lost', [QuotationController::class, 'markLost'])->name('quotations.lost');
+        Route::post('quotations/{quotation}/revise', [QuotationController::class, 'revise'])->name('quotations.revise');
+        Route::get('quotations/{quotation}/print', [QuotationController::class, 'print'])->name('quotations.print');
+        Route::get('quotations/{quotation}/excel', [QuotationController::class, 'excel'])->name('quotations.excel');
+    });
+    Route::middleware('can:orders.manage')->group(function () {
+        Route::get('orders', [SalesOrderController::class, 'index'])->name('orders.index');
+        Route::get('orders/create', [SalesOrderController::class, 'create'])->name('orders.create');
+        Route::post('orders', [SalesOrderController::class, 'store'])->name('orders.store');
+        Route::post('orders/{order}/files', [SalesOrderController::class, 'upload'])->name('orders.upload');
+    });
+    Route::get('orders/{order}', [SalesOrderController::class, 'show'])->name('orders.show');
+    Route::get('projects', [ProjectController::class, 'index'])->name('projects.index');
+    Route::get('projects/{project}', [ProjectController::class, 'show'])->name('projects.show');
+    Route::put('projects/{project}', [ProjectController::class, 'update'])->name('projects.update');
+    Route::get('files/{attachment}', [AttachmentController::class, 'show'])->name('attachments.show');
+
     Route::middleware('can:approvals.decide')->group(function () {
         Route::get('approvals', [ApprovalController::class, 'index'])->name('approvals.index');
+        Route::post('quotations/{quotation}/approve', [QuotationController::class, 'approve'])->name('quotations.approve');
+        Route::post('quotations/{quotation}/reject', [QuotationController::class, 'reject'])->name('quotations.reject');
         Route::post('purchase-orders/{purchaseOrder}/approve', [PurchaseOrderController::class, 'approve'])->name('purchase-orders.approve');
         Route::post('purchase-orders/{purchaseOrder}/reject', [PurchaseOrderController::class, 'reject'])->name('purchase-orders.reject');
     });

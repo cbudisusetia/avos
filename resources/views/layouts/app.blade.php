@@ -6,9 +6,9 @@
       ['dashboard', __('Dashboard'), 'home', true, 'dashboard'],
     ],
     __('Sales') => [
-      [null, __('Quotations'), 'file', $u->canDo('quotations.manage'), null],
-      [null, __('Customer orders'), 'cart', $u->canDo('orders.manage'), null],
-      [null, __('Projects'), 'folder', $u->canDo('projects.manage') || $u->hasRole('project_manager'), null],
+      ['quotations.index', __('Quotations'), 'file', $u->canDo('quotations.manage'), 'quotations.*'],
+      ['orders.index', __('Customer orders'), 'cart', $u->canDo('orders.manage'), 'orders.*'],
+      ['projects.index', __('Projects'), 'folder', $u->canDo('projects.manage') || $u->canDo('orders.manage') || $u->hasRole('project_manager'), 'projects.*'],
       [null, __('Demo units'), 'presentation', $u->canDo('demo.manage'), null],
     ],
     __('Operations') => [
