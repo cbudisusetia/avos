@@ -15,6 +15,13 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(\App\Services\DocumentNumber::class);
+        $this->app->bind(\App\Services\Messaging\WhatsAppDriver::class, function () {
+            $c = config('avos.whatsapp');
+
+            return $c['driver'] === 'cloud_api' && $c['token'] && $c['phone_number_id']
+                ? new \App\Services\Messaging\CloudApiWhatsAppDriver($c['token'], $c['phone_number_id'], $c['api_version'], $c['language'])
+                : new \App\Services\Messaging\LogWhatsAppDriver;
+        });
     }
 
     public function boot(): void

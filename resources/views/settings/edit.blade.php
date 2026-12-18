@@ -8,7 +8,7 @@ $groups = [
   __('Approvals and margin') => ['supplier_po_approval_threshold', 'min_margin_pct', 'margin_drop_alert_points', 'cost_average_months', 'support_pct', 'cost_of_money_pct_month'],
   __('Document numbers') => ['doc_number_start', 'doc_number_padding'],
   __('Sign-in security') => ['password_min_length', 'lockout_attempts', 'lockout_minutes'],
-  __('Reminders') => ['eta_reminder_days_before'],
+  __('Reminders') => ['eta_reminder_days_before', 'reminders_email_enabled', 'reminders_whatsapp_enabled', 'whatsapp_template_digest'],
 ];
 $labels = [
   'company_npwp' => __('Avitek NPWP'), 'company_address' => __('Company address'), 'bank_name' => __('Bank'), 'bank_account_no' => __('Account number'), 'bank_account_name' => __('Account name'),
@@ -18,6 +18,7 @@ $labels = [
   'doc_number_start' => __('Running number starts at'), 'doc_number_padding' => __('Digits (zero padding)'),
   'password_min_length' => __('Minimum password length'), 'lockout_attempts' => __('Lock after failed attempts'), 'lockout_minutes' => __('Lock duration (minutes)'),
   'eta_reminder_days_before' => __('ETA reminder days before'),
+  'reminders_email_enabled' => __('Send reminder emails (1 = on, 0 = off)'), 'reminders_whatsapp_enabled' => __('Send WhatsApp summary (1 = on, 0 = off)'), 'whatsapp_template_digest' => __('WhatsApp template name'),
 ];
 @endphp
 <div class="page-head"><div class="grow"><h1>{{ __('Settings') }}</h1><div class="sub">{{ __('Changes are logged in the audit log.') }}</div></div></div>
@@ -26,7 +27,7 @@ $labels = [
   @foreach($groups as $title => $keys)
     <div class="card"><div class="card-head"><h2>{{ $title }}</h2></div><div class="card-body form-grid">
       @foreach($keys as $key)
-        <x-field :name="$key" :label="$labels[$key]" :value="$values[$key]" :type="in_array($key, ['company_npwp', 'company_address', 'bank_name', 'bank_account_no', 'bank_account_name']) ? 'text' : 'number'" step="any"/>
+        <x-field :name="$key" :label="$labels[$key]" :value="$values[$key]" :type="in_array($key, ['company_npwp', 'company_address', 'bank_name', 'bank_account_no', 'bank_account_name', 'whatsapp_template_digest']) ? 'text' : 'number'" step="any"/>
       @endforeach
     </div></div>
   @endforeach

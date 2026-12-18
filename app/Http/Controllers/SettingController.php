@@ -30,6 +30,9 @@ class SettingController extends Controller
         'lockout_attempts' => 'required|integer|min:3|max:50',
         'lockout_minutes' => 'required|integer|min:1|max:1440',
         'eta_reminder_days_before' => 'required|integer|min:0|max:30',
+        'reminders_email_enabled' => 'required|in:0,1',
+        'reminders_whatsapp_enabled' => 'required|in:0,1',
+        'whatsapp_template_digest' => 'required|string|max:100',
     ];
 
     public function edit()

@@ -3,7 +3,7 @@
 @section('content')
 <div class="page-head">
   <div class="grow"><h1>{{ __('Invoices') }}</h1><div class="sub">{{ __('Proforma (PI) and invoices (INV). Outstanding: :amt', ['amt' => idr($outstanding ?? 0)]) }}</div></div>
-  <div class="actions">@can('payments.manage')<a class="btn primary" href="{{ route('payments.create') }}">{{ __('Record payment') }}</a>@endcan</div>
+  <div class="actions"><a class="btn" href="{{ route('export', 'receivables') }}">Excel</a>@can('payments.manage')<a class="btn primary" href="{{ route('payments.create') }}">{{ __('Record payment') }}</a>@endcan</div>
 </div>
 @if($toInvoice->isNotEmpty())
 <div class="card" style="margin-bottom:16px"><div class="card-head"><h2>{{ __('Delivered, not yet invoiced') }}</h2></div><div class="table-wrap"><table class="table">

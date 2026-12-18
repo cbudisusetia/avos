@@ -3,7 +3,7 @@
 @section('content')
 <div class="page-head">
   <div class="grow"><h1>{{ __('Customer orders') }}</h1><div class="sub">{{ __('Customer POs. A project order also creates a project code.') }}</div></div>
-  <div class="actions"><a class="btn primary" href="{{ route('orders.create') }}">{{ __('New customer PO') }}</a></div>
+  <div class="actions"><a class="btn" href="{{ route('export', 'orders') }}">Excel</a><a class="btn primary" href="{{ route('orders.create') }}">{{ __('New customer PO') }}</a></div>
 </div>
 <div class="card">
   <div class="card-head"><form class="filters grow" method="GET">

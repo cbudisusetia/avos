@@ -20,7 +20,8 @@
       ['delivery.index', __('Delivery orders'), 'truck', $u->canDo('delivery.manage'), 'delivery.*'],
       ['invoices.index', __('Invoices'), 'receipt', $u->canDo('invoices.manage'), 'invoices.*'],
       ['payments.index', __('Customer payments'), 'list', $u->canDo('payments.manage'), 'payments.*'],
-      [null, __('Warranty & service'), 'wrench', $u->canDo('customers.view'), null],
+      ['coretax.index', __('Coretax export'), 'file', $u->canDo('faktur.export'), 'coretax.*'],
+      ['warranty.index', __('Warranty & service'), 'wrench', $u->canDo('customers.view'), 'warranty.*|service.*'],
     ],
     __('Master data') => [
       ['customers.index', __('Customers'), 'building', $u->canDo('customers.view'), 'customers.*'],
@@ -67,7 +68,7 @@
             @foreach ($visible as $item)
               @php [$route, $label, $icon, $allowed, $pattern] = $item; $count = $item[5] ?? 0; @endphp
               @if ($route)
-                <a href="{{ route($route) }}" class="{{ request()->routeIs($pattern) ? 'active' : '' }}" @if(request()->routeIs($pattern)) aria-current="page" @endif><x-icon :name="$icon"/>{{ $label }}@if($count)<span class="badge orange">{{ $count }}</span>@endif</a>
+                <a href="{{ route($route) }}" class="{{ request()->routeIs(...explode('|', $pattern)) ? 'active' : '' }}" @if(request()->routeIs(...explode('|', $pattern))) aria-current="page" @endif><x-icon :name="$icon"/>{{ $label }}@if($count)<span class="badge orange">{{ $count }}</span>@endif</a>
               @else
                 <a class="disabled" aria-disabled="true"><x-icon :name="$icon"/>{{ $label }}<span class="badge">{{ __('soon') }}</span></a>
               @endif

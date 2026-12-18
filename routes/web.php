@@ -3,6 +3,10 @@
 use App\Http\Controllers\ApprovalController;
 use App\Http\Controllers\AttachmentController;
 use App\Http\Controllers\BastController;
+use App\Http\Controllers\ExportController;
+use App\Http\Controllers\CoretaxController;
+use App\Http\Controllers\ServiceContractController;
+use App\Http\Controllers\WarrantyController;
 use App\Http\Controllers\DeliveryOrderController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\PaymentController;
@@ -162,6 +166,22 @@ Route::middleware('auth')->group(function () {
     Route::get('bast/{bast}', [BastController::class, 'show'])->name('bast.show');
     Route::get('bast/{bast}/print', [BastController::class, 'print'])->name('bast.print');
     Route::post('bast/{bast}/sign', [BastController::class, 'sign'])->name('bast.sign');
+
+    Route::get('warranty', [WarrantyController::class, 'index'])->middleware('can:customers.view')->name('warranty.index');
+    Route::middleware('can:service.manage')->group(function () {
+        Route::get('service', [ServiceContractController::class, 'index'])->name('service.index');
+        Route::get('service/create', [ServiceContractController::class, 'create'])->name('service.create');
+        Route::post('service', [ServiceContractController::class, 'store'])->name('service.store');
+        Route::get('service/{service}', [ServiceContractController::class, 'show'])->name('service.show');
+        Route::put('service/{service}/visits/{visit}', [ServiceContractController::class, 'visit'])->name('service.visit');
+    });
+
+    Route::middleware('can:faktur.export')->group(function () {
+        Route::get('coretax', [CoretaxController::class, 'index'])->name('coretax.index');
+        Route::post('coretax/download', [CoretaxController::class, 'download'])->name('coretax.download');
+    });
+
+    Route::get('export/{type}', ExportController::class)->name('export');
 
     Route::middleware('can:approvals.decide')->group(function () {
         Route::get('approvals', [ApprovalController::class, 'index'])->name('approvals.index');

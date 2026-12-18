@@ -3,7 +3,7 @@
 @section('content')
 <div class="page-head">
   <div class="grow"><h1>{{ __('Stock') }}</h1><div class="sub">{{ __('Warehouse Tanjung Duren. Only superusers, operations and the warehouse see this list.') }}</div></div>
-  <div class="actions"><a class="btn" href="{{ route('stock.incoming') }}">{{ __('Incoming / ETA') }}</a><a class="btn" href="{{ route('stock.serial') }}">{{ __('Serial search') }}</a></div>
+  <div class="actions"><a class="btn" href="{{ route('export', 'stock') }}">Excel</a><a class="btn" href="{{ route('stock.incoming') }}">{{ __('Incoming / ETA') }}</a><a class="btn" href="{{ route('stock.serial') }}">{{ __('Serial search') }}</a></div>
 </div>
 @if($canCost && $value !== null)<div class="card stat" style="margin-bottom:16px;max-width:320px"><div class="label">{{ __('Stock value (purchase cost)') }}</div><div class="value" style="font-size:20px">{{ idr($value) }}</div></div>@endif
 <div class="card">

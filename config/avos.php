@@ -29,11 +29,24 @@ return [
         'lockout_attempts' => 10,
         'lockout_minutes' => 15,
         'eta_reminder_days_before' => 3,
+        'reminders_email_enabled' => 1,
+        'reminders_whatsapp_enabled' => 0,
+        'whatsapp_template_digest' => 'avos_daily_reminder',
         'company_npwp' => '',
         'company_address' => 'Tanjung Duren, Jakarta Barat',
         'bank_name' => '',
         'bank_account_no' => '',
         'bank_account_name' => 'PT Avion Visi Teknologi',
+    ],
+
+    // WhatsApp Cloud API (Meta). Keep driver "log" until Meta Business is verified
+    // and the utility template is approved in WhatsApp Manager.
+    'whatsapp' => [
+        'driver' => env('WHATSAPP_DRIVER', 'log'), // log | cloud_api
+        'token' => env('WHATSAPP_TOKEN'),
+        'phone_number_id' => env('WHATSAPP_PHONE_NUMBER_ID'),
+        'api_version' => env('WHATSAPP_API_VERSION', 'v23.0'),
+        'language' => env('WHATSAPP_TEMPLATE_LANGUAGE', 'id'),
     ],
 
     'document_types' => ['QUO', 'PO', 'DO', 'PI', 'INV', 'BAST', 'GEN', 'RET'],
@@ -71,6 +84,7 @@ return [
         'invoices.manage' => ['operations'],
         'payments.manage' => ['operations'],
         'faktur.export' => ['operations'],
+        'service.manage' => ['operations', 'sales', 'project_manager'],
         'demo.manage' => ['sales', 'warehouse'],
         'fees.view_names' => [],
         'commission.view_all' => [],
