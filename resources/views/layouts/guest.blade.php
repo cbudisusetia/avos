@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="{{ app()->getLocale() }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>@yield('title', 'AVOS') · Avitek Operations Suite</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="{{ asset('css/avos.css') }}?v={{ filemtime(public_path('css/avos.css')) }}">
+</head>
+<body>
+<main class="guest">
+  <div class="guest-card">
+    <div class="brand">
+      <div class="brand-badge" aria-hidden="true">AV</div>
+      <div>
+        <div class="brand-name">AVOS</div>
+        <div class="brand-sub">Avitek Operations Suite</div>
+      </div>
+    </div>
+    @include('partials.alerts')
+    @yield('content')
+    <div class="guest-foot lang-switch">
+      <span class="muted">PT Avion Visi Teknologi</span>
+      <span><a href="{{ route('locale', 'id') }}" class="{{ app()->getLocale() === 'id' ? 'on' : '' }}">ID</a><a href="{{ route('locale', 'en') }}" class="{{ app()->getLocale() === 'en' ? 'on' : '' }}">EN</a></span>
+    </div>
+  </div>
+</main>
+</body>
+</html>

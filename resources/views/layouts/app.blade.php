@@ -1,0 +1,96 @@
+@php
+  $u = auth()->user();
+  $nav = [
+    __('Overview') => [
+      ['dashboard', __('Dashboard'), 'home', true, 'dashboard'],
+    ],
+    __('Sales') => [
+      [null, __('Quotations'), 'file', $u->canDo('quotations.manage'), null],
+      [null, __('Customer orders'), 'cart', $u->canDo('orders.manage'), null],
+      [null, __('Projects'), 'folder', $u->canDo('projects.manage') || $u->hasRole('project_manager'), null],
+      [null, __('Demo units'), 'presentation', $u->canDo('demo.manage'), null],
+    ],
+    __('Operations') => [
+      [null, __('Supplier POs'), 'receipt', $u->canDo('purchasing.manage'), null],
+      [null, __('Stock'), 'box', $u->canDo('stock.browse'), null],
+      [null, __('Delivery orders'), 'truck', $u->canDo('delivery.manage'), null],
+      [null, __('Invoices'), 'receipt', $u->canDo('invoices.manage'), null],
+      [null, __('Warranty & service'), 'wrench', $u->canDo('customers.view'), null],
+    ],
+    __('Master data') => [
+      ['customers.index', __('Customers'), 'building', $u->canDo('customers.view'), 'customers.*'],
+      ['suppliers.index', __('Suppliers'), 'warehouse', $u->canDo('suppliers.view'), 'suppliers.*'],
+      ['products.index', __('Products'), 'chip', $u->canDo('products.view'), 'products.*'],
+      ['brands.index', __('Brands'), 'tag', $u->canDo('brands.manage'), 'brands.*'],
+    ],
+    __('Administration') => [
+      ['users.index', __('Users & roles'), 'users', $u->canDo('users.manage'), 'users.*'],
+      ['warehouses.index', __('Warehouses'), 'warehouse', $u->canDo('warehouses.manage'), 'warehouses.*'],
+      ['settings.edit', __('Settings'), 'cog', $u->canDo('settings.manage'), 'settings.*'],
+      ['audit.index', __('Audit log'), 'list', $u->canDo('audit.view'), 'audit.*'],
+    ],
+  ];
+@endphp
+<!doctype html>
+<html lang="{{ app()->getLocale() }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>@yield('title', 'AVOS') · AVOS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="{{ asset('css/avos.css') }}?v={{ filemtime(public_path('css/avos.css')) }}">
+  <script src="{{ asset('js/avos.js') }}?v={{ filemtime(public_path('js/avos.js')) }}" defer></script>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar" aria-label="{{ __('Main menu') }}">
+    <div class="brand">
+      <div class="brand-badge" aria-hidden="true">AV</div>
+      <div>
+        <div class="brand-name">AVOS</div>
+        <div class="brand-sub">Avitek Operations Suite</div>
+      </div>
+    </div>
+    <nav class="nav">
+      @foreach ($nav as $group => $items)
+        @php $visible = array_filter($items, fn ($i) => $i[3]); @endphp
+        @if ($visible)
+          <div class="nav-group">
+            <div class="nav-group-title">{{ $group }}</div>
+            @foreach ($visible as [$route, $label, $icon, $allowed, $pattern])
+              @if ($route)
+                <a href="{{ route($route) }}" class="{{ request()->routeIs($pattern) ? 'active' : '' }}" @if(request()->routeIs($pattern)) aria-current="page" @endif><x-icon :name="$icon"/>{{ $label }}</a>
+              @else
+                <a class="disabled" aria-disabled="true"><x-icon :name="$icon"/>{{ $label }}<span class="badge">{{ __('soon') }}</span></a>
+              @endif
+            @endforeach
+          </div>
+        @endif
+      @endforeach
+    </nav>
+    <div class="sidebar-user">
+      <div class="name">{{ $u->name }}</div>
+      <div class="roles">{{ $u->roles->map(fn ($r) => $r->name)->join(', ') }}</div>
+    </div>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <button type="button" class="btn small menu-toggle" data-nav-toggle aria-label="{{ __('Menu') }}"><x-icon name="menu" width="18" height="18"/></button>
+      <div class="spacer"></div>
+      <div class="lang-switch" aria-label="{{ __('Language') }}">
+        <a href="{{ route('locale', 'id') }}" class="{{ app()->getLocale() === 'id' ? 'on' : '' }}">ID</a>
+        <a href="{{ route('locale', 'en') }}" class="{{ app()->getLocale() === 'en' ? 'on' : '' }}">EN</a>
+      </div>
+      <a class="btn small" href="{{ route('password.change') }}">{{ __('Change password') }}</a>
+      <form method="POST" action="{{ route('logout') }}" class="inline">@csrf<button class="btn small" type="submit">{{ __('Sign out') }}</button></form>
+    </header>
+    <main class="content">
+      @include('partials.alerts')
+      @yield('content')
+    </main>
+  </div>
+</div>
+</body>
+</html>
