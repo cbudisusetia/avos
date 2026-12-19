@@ -33,6 +33,7 @@ use App\Http\Controllers\SettingController;
 use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\CustomerReturnController;
 use App\Http\Controllers\DemoLoanController;
+use App\Http\Controllers\InvoicePackController;
 use App\Http\Controllers\NoteController;
 use App\Http\Controllers\StockAdjustmentController;
 use App\Http\Controllers\UserController;
@@ -204,6 +205,9 @@ Route::middleware('auth')->group(function () {
         Route::get('invoices', [InvoiceController::class, 'index'])->name('invoices.index');
         Route::get('invoices/{invoice}', [InvoiceController::class, 'show'])->name('invoices.show');
         Route::get('invoices/{invoice}/print', [InvoiceController::class, 'print'])->name('invoices.print');
+        Route::get('invoices/{invoice}/pack', [InvoicePackController::class, 'show'])->name('invoices.pack');
+        Route::get('invoices/{invoice}/pack/print', [InvoicePackController::class, 'print'])->name('invoices.pack.print');
+        Route::post('invoices/{invoice}/files', [InvoicePackController::class, 'upload'])->name('invoices.files');
         Route::post('orders/{order}/proforma', [InvoiceController::class, 'proforma'])->name('invoices.proforma');
         Route::post('orders/{order}/invoice', [InvoiceController::class, 'store'])->name('invoices.store');
         Route::post('invoices/{invoice}/convert', [InvoiceController::class, 'convert'])->name('invoices.convert');

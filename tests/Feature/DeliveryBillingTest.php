@@ -291,6 +291,15 @@ class DeliveryBillingTest extends TestCase
         $this->actingAs($this->ops)->post("/orders/{$jkt->id}/invoice", ['date' => '2027-01-12'])->assertRedirect();
         $this->actingAs($this->ops)->post("/orders/{$sby->id}/invoice", ['date' => '2027-02-03'])->assertRedirect();
         $this->assertSame(2, Invoice::where('type', 'invoice')->where('project_id', $jkt->project_id)->count());
+
+        // Billing pack: invoice, kuitansi, letter, DO and BAST of that PO print together.
+        $inv = Invoice::where('sales_order_id', $sby->id)->firstOrFail();
+        $do = DeliveryOrder::where('sales_order_id', $sby->id)->firstOrFail();
+        $this->actingAs($this->ops)->get(route('invoices.pack', $inv))->assertOk()->assertSee($do->number)->assertSee($b2->number)->assertDontSee($b1->number);
+        $this->actingAs($this->ops)->get(route('invoices.pack.print', [$inv, 'docs' => ['invoice', 'kuitansi', 'letter', 'do:'.$do->id, 'bast:'.$b2->id, 'bast:'.$b1->id]]))
+            ->assertOk()->assertSee('KUITANSI')->assertSee('SURAT PERMOHONAN PEMBAYARAN')->assertSee('DELIVERY ORDER')->assertSee($b2->number)->assertDontSee($b1->number)->assertSee('rupiah');
+        $this->actingAs($this->ops)->post(route('invoices.files', $inv), ['category' => 'faktur_pajak', 'file' => \Illuminate\Http\UploadedFile::fake()->create('FP.pdf', 20, 'application/pdf')])->assertRedirect();
+        $this->actingAs($this->ops)->get(route('invoices.pack', $inv))->assertSee('FP.pdf');
     }
 
     public function test_returns_rma_replace_and_credit_note(): void

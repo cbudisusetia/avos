@@ -19,3 +19,5 @@
   .sign .line { border-top: 1px solid #111; margin-top: 60px; padding-top: 4px; }
   .noprint { margin: 10px auto; max-width: 190mm; text-align: right; }
   @media print { .noprint { display: none; } .sheet { padding: 0; } }
+  .sheet + .sheet { page-break-before: always; break-before: page; }
+  @media screen { .sheet + .sheet { border-top: 2px dashed #cfd6e0; margin-top: 10mm; } }

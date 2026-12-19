@@ -10,6 +10,7 @@
   </div>
   <div class="actions">
     <a class="btn" href="{{ route('invoices.print', $inv) }}" target="_blank">{{ __('Print / PDF') }}</a>
+    @unless($inv->isProforma())<a class="btn primary" href="{{ route('invoices.pack', $inv) }}">{{ __('Billing documents') }}</a>@endunless
     @if(in_array($inv->status, ['issued', 'partial']) && $u->canDo('payments.manage'))<a class="btn primary" href="{{ route('payments.create', ['customer' => $inv->customer_id]) }}">{{ __('Record payment') }}</a>@endif
     @if($inv->isProforma() && in_array($inv->status, ['issued', 'partial', 'paid']))
       <details class="panel" style="display:inline-block"><summary>{{ __('Make invoice from PI') }}</summary><form method="POST" action="{{ route('invoices.convert', $inv) }}" class="stack" style="margin-top:8px">@csrf
