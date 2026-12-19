@@ -1,0 +1,48 @@
+@extends('layouts.app')
+@section('title', __('Data import'))
+@section('content')
+<div class="page-head"><div class="grow"><h1>{{ __('Data import') }}</h1><div class="sub">{{ __('Read old supplier PO Excel files into AVOS. Files are checked first; nothing is saved as a PO until you confirm.') }}</div></div></div>
+<div class="grid grid-2">
+  <div class="card"><div class="card-body">
+    <h3 style="margin-top:0">{{ __('Supplier POs from Excel') }}</h3>
+    <form method="POST" action="{{ route('imports.store') }}" enctype="multipart/form-data">@csrf
+      <div class="field"><label for="files">{{ __('Excel files (.xlsx) or one .zip of the folder') }}</label>
+        <input type="file" id="files" name="files[]" multiple accept=".xlsx,.xls,.zip" required>
+        @error('files')<div class="error">{{ $message }}</div>@enderror @error('files.*')<div class="error">{{ $message }}</div>@enderror</div>
+      <p class="muted small">{{ __('Up to 20 files per upload. For a whole folder, zip it first (right click > Send to > Compressed folder).') }}</p>
+      <button class="btn primary">{{ __('Read files') }}</button>
+    </form>
+  </div></div>
+  <div class="card"><div class="card-body small">
+    <h3 style="margin-top:0">{{ __('How files are handled') }}</h3>
+    <ul style="padding-left:18px;margin:0;line-height:1.7">
+      <li>{{ __('Files with "cancelled" in the name are skipped.') }}</li>
+      <li>{{ __('Several revisions of one PO: only the highest "rev" is kept.') }}</li>
+      <li>{{ __('Files without a real PO number (PO-XX) are set aside; you can still import them.') }}</li>
+      <li>{{ __('PO numbers already in AVOS are skipped.') }}</li>
+      <li>{{ __('Imported POs keep their number and count as received history (no stock added). Tick "Still open" for POs still waiting for goods.') }}</li>
+      <li>{{ __('New suppliers and part numbers are created and flagged for review.') }}</li>
+    </ul>
+  </div></div>
+</div>
+<div class="card">
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>{{ __('Import') }}</th><th>{{ __('By') }}</th><th class="num">{{ __('Files') }}</th><th class="num">{{ __('To check') }}</th><th class="num">{{ __('Imported') }}</th><th class="num">{{ __('Skipped') }}</th></tr></thead>
+    <tbody>
+    @forelse($batches as $b)
+      <tr>
+        <td><a href="{{ route('imports.show', $b) }}">#{{ $b->id }} · {{ $b->created_at->format('d M Y H:i') }}</a> <span class="muted small">{{ $b->source }}</span></td>
+        <td class="small">{{ $b->creator?->name }}</td>
+        <td class="num">{{ $b->rows_count }}</td>
+        <td class="num">@if($b->pending_count)<span class="badge amber">{{ $b->pending_count }}</span>@else 0 @endif</td>
+        <td class="num">{{ $b->imported_count }}</td>
+        <td class="num">{{ $b->skipped_count }}</td>
+      </tr>
+    @empty
+      <tr><td colspan="6" class="empty">{{ __('No imports yet.') }}</td></tr>
+    @endforelse
+    </tbody>
+  </table></div>
+  {{ $batches->links() }}
+</div>
+@endsection

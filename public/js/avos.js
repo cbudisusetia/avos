@@ -125,3 +125,11 @@ document.addEventListener('click', function (e) {
 document.addEventListener('change', function (e) {
   if (e.target.hasAttribute && e.target.hasAttribute('data-autosubmit') && e.target.form) e.target.form.submit();
 });
+
+// Tick/untick all boxes of a group: <input type="checkbox" data-check-all="rows"> toggles name="rows[]".
+document.addEventListener('change', function (e) {
+  var group = e.target.getAttribute && e.target.getAttribute('data-check-all');
+  if (group) {
+    document.querySelectorAll('input[type=checkbox][name="' + group + '[]"]').forEach(function (b) { b.checked = e.target.checked; });
+  }
+});

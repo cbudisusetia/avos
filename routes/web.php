@@ -8,6 +8,7 @@ use App\Http\Controllers\CoretaxController;
 use App\Http\Controllers\ServiceContractController;
 use App\Http\Controllers\WarrantyController;
 use App\Http\Controllers\DeliveryOrderController;
+use App\Http\Controllers\ImportController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ProjectController;
@@ -92,6 +93,16 @@ Route::middleware('auth')->group(function () {
     });
 
     // Purchasing
+    Route::middleware('can:imports.manage')->group(function () {
+        Route::get('imports', [ImportController::class, 'index'])->name('imports.index');
+        Route::post('imports', [ImportController::class, 'store'])->name('imports.store');
+        Route::get('imports/{batch}', [ImportController::class, 'show'])->name('imports.show');
+        Route::post('imports/{batch}/confirm', [ImportController::class, 'confirm'])->name('imports.confirm');
+        Route::get('imports/rows/{row}', [ImportController::class, 'row'])->name('imports.row');
+        Route::post('imports/rows/{row}/skip', [ImportController::class, 'skip'])->name('imports.skip');
+        Route::post('imports/rows/{row}/restore', [ImportController::class, 'restore'])->name('imports.restore');
+    });
+
     Route::middleware('can:purchasing.manage')->group(function () {
         Route::get('purchase-orders', [PurchaseOrderController::class, 'index'])->name('purchase-orders.index');
         Route::get('purchase-orders/create', [PurchaseOrderController::class, 'create'])->name('purchase-orders.create');

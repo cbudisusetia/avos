@@ -160,6 +160,7 @@ form.inline { display: inline; }
 .alert.success { background: var(--green-soft); border-color: #B9E3D2; color: #0B5E43; }
 .alert.error { background: var(--red-soft); border-color: #F4C6C1; color: #8F2219; }
 .alert.info { background: var(--blue-soft); border-color: #C5D9F8; color: #033E99; }
+.alert.warning { background: var(--amber-soft); border-color: #F2D9A6; color: #7A4B00; }
 .alert ul { margin: 6px 0 0 18px; padding: 0; }
 
 /* Guest pages */

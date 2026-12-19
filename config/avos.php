@@ -80,6 +80,7 @@ return [
         'orders.manage' => ['sales', 'operations'],
         'projects.manage' => ['sales'],
         'purchasing.manage' => ['operations'],
+        'imports.manage' => ['operations'],
         'delivery.manage' => ['operations', 'warehouse', 'project_manager'],
         'invoices.manage' => ['operations'],
         'payments.manage' => ['operations'],

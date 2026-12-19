@@ -32,6 +32,7 @@
     __('Administration') => [
       ['users.index', __('Users & roles'), 'users', $u->canDo('users.manage'), 'users.*'],
       ['warehouses.index', __('Warehouses'), 'warehouse', $u->canDo('warehouses.manage'), 'warehouses.*'],
+      ['imports.index', __('Data import'), 'list', $u->canDo('imports.manage'), 'imports.*'],
       ['settings.edit', __('Settings'), 'cog', $u->canDo('settings.manage'), 'settings.*'],
       ['audit.index', __('Audit log'), 'list', $u->canDo('audit.view'), 'audit.*'],
     ],
