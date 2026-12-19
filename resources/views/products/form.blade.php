@@ -26,6 +26,7 @@
     <x-field name="coretax_code" :label="__('Coretax goods/service code')" :value="$product->coretax_code" inputmode="numeric" maxlength="6" :hint="__('6 digits, for the faktur export.')"/>
     <x-field name="list_price" type="number" step="0.01" min="0" :label="__('List price (IDR)')" :value="$product->list_price"/>
     <x-field name="manual_cost" type="number" step="0.01" min="0" :label="__('Manual cost (IDR)')" :value="$product->manual_cost" :hint="__('Used until there are purchase prices from supplier POs.')"/>
+    <x-field name="notes" type="textarea" class="full" :label="__('Notes (internal)')" :value="$product->notes"/>
     <div class="field full checks">
       <x-check name="is_serial_tracked" :label="__('Serial-number tracked')" :checked="$product->is_serial_tracked"/>
       <x-check name="pph23_applicable" :label="__('PPh 23 applies')" :checked="$product->pph23_applicable"/>

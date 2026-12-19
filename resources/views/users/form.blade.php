@@ -11,6 +11,7 @@
     <x-field name="email" type="email" :label="__('Work email')" :value="$user->email" :hint="__('Used for password reset, approvals and reminders. Optional for warehouse.')"/>
     <x-field name="whatsapp" :label="__('WhatsApp number')" :value="$user->whatsapp" placeholder="62812..." :hint="__('For WhatsApp reminders. Optional.')"/>
     <x-field name="locale" type="select" :label="__('Language')" :value="$user->locale" required :options="['id' => 'Bahasa Indonesia', 'en' => 'English']"/>
+    <x-field name="notes" type="textarea" class="full" :label="__('Notes')" :value="$user->notes"/>
     <x-field name="commission_pct" type="number" step="0.01" min="0" max="100" :label="__('Commission % (account managers)')" :value="$user->commission_pct" :hint="__('Applied to project net margin. Can be overridden per project.')"/>
     @unless($user->exists)
       <x-field name="password" type="text" :label="__('Temporary password')" :hint="__('Leave empty to generate one. The user must change it at first sign-in.')" autocomplete="off"/>

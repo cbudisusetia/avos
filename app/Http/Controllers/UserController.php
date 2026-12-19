@@ -108,6 +108,7 @@ class UserController extends Controller
             'whatsapp' => ['nullable', 'string', 'max:30'],
             'locale' => ['required', 'in:en,id'],
             'commission_pct' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'notes' => ['nullable', 'string', 'max:5000'],
             'roles' => ['required', 'array', 'min:1'],
             'roles.*' => ['exists:roles,id'],
             'password' => ['nullable', 'string', 'min:'.(int) Setting::get('password_min_length', 6)],

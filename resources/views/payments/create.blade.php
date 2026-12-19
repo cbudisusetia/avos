@@ -14,6 +14,7 @@
     <x-field name="amount" type="number" step="any" :label="__('Amount received')" required/>
     <x-field name="bank_account" :label="__('Into bank account')" :value="\App\Models\Setting::get('bank_name')"/>
     <x-field name="reference" :label="__('Reference')"/>
+    <x-field name="notes" type="textarea" class="full" :label="__('Notes')"/>
   </div></div>
   <div class="card"><div class="table-wrap"><table class="table">
     <thead><tr><th>{{ __('Invoice') }}</th><th>{{ __('Due') }}</th><th class="num">{{ __('Balance') }}</th><th style="width:170px">{{ __('Pay') }}</th><th style="width:140px">{{ __('Write-off') }}</th><th>{{ __('Note') }}</th></tr></thead>

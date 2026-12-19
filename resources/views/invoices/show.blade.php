@@ -69,4 +69,5 @@
   </div></div>
   @endunless
 </div>
+@include('partials.notes', ['model' => $inv, 'type' => 'invoice'])
 @endsection

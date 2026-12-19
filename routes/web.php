@@ -31,6 +31,7 @@ use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\SettingController;
 use App\Http\Controllers\SupplierController;
+use App\Http\Controllers\NoteController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\WarehouseController;
 use Illuminate\Support\Facades\Route;
@@ -49,6 +50,7 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
+    Route::patch('notes/{type}/{id}', [NoteController::class, 'update'])->whereNumber('id')->name('notes.update');
     Route::post('logout', [LoginController::class, 'logout'])->name('logout');
     Route::get('security', [TwoFactorController::class, 'show'])->name('security');
     Route::post('security/enable', [TwoFactorController::class, 'enable'])->middleware('throttle:login')->name('security.enable');

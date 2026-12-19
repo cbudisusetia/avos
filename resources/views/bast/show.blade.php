@@ -24,4 +24,5 @@
     @endif
   </div></div>
 </div>
+@include('partials.notes', ['model' => $bast, 'type' => 'bast'])
 @endsection

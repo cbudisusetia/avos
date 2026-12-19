@@ -14,7 +14,7 @@ class User extends Authenticatable
 
     protected $fillable = [
         'name', 'username', 'email', 'whatsapp', 'locale', 'password', 'is_active',
-        'must_change_password', 'commission_pct', 'notify_email', 'notify_whatsapp',
+        'must_change_password', 'commission_pct', 'notify_email', 'notify_whatsapp', 'notes',
     ];
 
     protected $hidden = ['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'];

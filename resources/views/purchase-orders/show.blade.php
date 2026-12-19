@@ -129,4 +129,5 @@
   <form method="POST" action="{{ route('purchase-orders.cancel', $po) }}" class="stack">@csrf<textarea name="reason" required placeholder="{{ __('Reason') }}" aria-label="{{ __('Reason') }}"></textarea><button class="btn small danger" data-confirm="{{ __('Cancel this PO?') }}">{{ __('Cancel PO') }}</button></form>
 </details>
 @endif
+@include('partials.notes', ['model' => $po, 'type' => 'purchase_order'])
 @endsection

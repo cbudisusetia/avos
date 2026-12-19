@@ -120,6 +120,7 @@ class ProductController extends Controller
             'category_id' => ['nullable', 'exists:product_categories,id'],
             'name' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:5000'],
+            'notes' => ['nullable', 'string', 'max:5000'],
             'uom' => ['required', 'string', 'max:20'],
             'subscription_months' => ['nullable', 'integer', 'min:1', 'max:120'],
             'warranty_months' => ['nullable', 'integer', 'min:0', 'max:120'],

@@ -26,4 +26,5 @@
   <tbody>@foreach($units as $u)<tr><td class="mono">{{ $u->product->part_no }}</td><td class="mono">{{ $u->serial_no }}</td><td class="small">{{ __('Warranty end') }}: {{ $u->warranty_end?->format('d M Y') ?? '-' }}</td></tr>@endforeach</tbody>
 </table></div></div>
 @endif
+@include('partials.notes', ['model' => $contract, 'type' => 'service'])
 @endsection

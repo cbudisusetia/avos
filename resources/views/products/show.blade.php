@@ -50,4 +50,5 @@
     </div></div>
   </div>
 </div>
+@include('partials.notes', ['model' => $product, 'type' => 'product'])
 @endsection

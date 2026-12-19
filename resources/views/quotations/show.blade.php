@@ -65,4 +65,5 @@
     @if($q->approver)<div class="muted small" style="margin-top:8px">{{ __('Approved by') }} {{ $q->approver->name }} · {{ $q->approved_at->format('d M Y H:i') }}</div>@endif
   </div></div>
 </div>
+@include('partials.notes', ['model' => $q, 'type' => 'quotation'])
 @endsection

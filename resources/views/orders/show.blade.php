@@ -76,4 +76,5 @@
     @forelse($order->invoices as $inv)<div class="mono">{{ $inv->isProforma() ? 'PI' : 'INV' }} @if($u->canDo('invoices.manage'))<a href="{{ route('invoices.show', $inv) }}">{{ $inv->number }}</a>@else{{ $inv->number }}@endif · {{ idr($inv->total) }} @include('partials.doc-status', ['status' => $inv->status])</div>@empty<span class="muted">{{ __('No invoice yet.') }}</span>@endforelse
   </div></div>
 </div>
+@include('partials.notes', ['model' => $order, 'type' => 'order'])
 @endsection

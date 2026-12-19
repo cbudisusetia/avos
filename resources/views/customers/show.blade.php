@@ -51,4 +51,5 @@
     @endcan
   </div>
 </div>
+@include('partials.notes', ['model' => $customer, 'type' => 'customer'])
 @endsection

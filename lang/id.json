@@ -1041,5 +1041,11 @@
     "Bill-to address": "Alamat bill to",
     "NPWP address (DJP)": "Alamat NPWP (DJP)",
     "Printed on PI, invoice and DO. Delivery addresses are kept per site.": "Dicetak di PI, invoice dan DO. Alamat pengiriman disimpan per site.",
-    "Reference only, filled from the faktur pajak. Coretax uses the address DJP holds for the NPWP.": "Hanya referensi, diisi dari faktur pajak. Coretax memakai alamat yang tercatat di DJP untuk NPWP tersebut."
+    "Reference only, filled from the faktur pajak. Coretax uses the address DJP holds for the NPWP.": "Hanya referensi, diisi dari faktur pajak. Coretax memakai alamat yang tercatat di DJP untuk NPWP tersebut.",
+    "Notes saved.": "Catatan disimpan.",
+    "Internal, not printed.": "Internal, tidak dicetak.",
+    "Add a note or remark…": "Tambah catatan atau keterangan…",
+    "Save notes": "Simpan catatan",
+    "Notes (internal)": "Catatan (internal)",
+    "Also printed on the document.": "Ikut dicetak di dokumen."
 }

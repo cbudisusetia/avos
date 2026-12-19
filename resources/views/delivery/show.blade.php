@@ -45,4 +45,5 @@
     @endif
   </div></div>
 </div>
+@include('partials.notes', ['model' => $do, 'type' => 'delivery'])
 @endsection
