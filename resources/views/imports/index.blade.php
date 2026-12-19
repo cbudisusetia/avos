@@ -25,13 +25,22 @@
     </ul>
   </div></div>
 </div>
+<div class="card"><div class="card-body">
+  <h3 style="margin-top:0">{{ __('Opening stock (stock opname)') }}</h3>
+  <p class="muted small">{{ __('The opname sheet (SKU, description, QTY, remark) is today\'s real stock. The Accurate inventory valuation file is optional: it adds rows with a quantity and zero balance value that are not in the opname, and gives purchase cost.') }}</p>
+  <form method="POST" action="{{ route('imports.stock') }}" enctype="multipart/form-data" class="grid grid-2" style="align-items:end">@csrf
+    <div class="field"><label for="opname">{{ __('Stock opname file') }}</label><input type="file" id="opname" name="opname" accept=".xlsx,.xls" required>@error('opname')<div class="error">{{ $message }}</div>@enderror</div>
+    <div class="field"><label for="valuation">{{ __('Inventory valuation file (optional)') }}</label><input type="file" id="valuation" name="valuation" accept=".xlsx,.xls">@error('valuation')<div class="error">{{ $message }}</div>@enderror</div>
+    <div><button class="btn primary">{{ __('Read files') }}</button></div>
+  </form>
+</div></div>
 <div class="card">
   <div class="table-wrap"><table class="table">
     <thead><tr><th>{{ __('Import') }}</th><th>{{ __('By') }}</th><th class="num">{{ __('Files') }}</th><th class="num">{{ __('To check') }}</th><th class="num">{{ __('Imported') }}</th><th class="num">{{ __('Skipped') }}</th></tr></thead>
     <tbody>
     @forelse($batches as $b)
       <tr>
-        <td><a href="{{ route('imports.show', $b) }}">#{{ $b->id }} · {{ $b->created_at->format('d M Y H:i') }}</a> <span class="muted small">{{ $b->source }}</span></td>
+        <td><a href="{{ route('imports.show', $b) }}">#{{ $b->id }} · {{ $b->kind === 'opening_stock' ? __('Opening stock') : __('Supplier POs') }} · {{ $b->created_at->format('d M Y H:i') }}</a> <span class="muted small">{{ $b->source }}</span></td>
         <td class="small">{{ $b->creator?->name }}</td>
         <td class="num">{{ $b->rows_count }}</td>
         <td class="num">@if($b->pending_count)<span class="badge amber">{{ $b->pending_count }}</span>@else 0 @endif</td>

@@ -33,8 +33,14 @@ class Product extends Model
     {
         $partNo = trim($partNo);
 
-        return static::where('part_no', $partNo)->first()
+        $found = static::where('part_no', $partNo)->first()
             ?? ProductAlias::where('part_no', $partNo)->first()?->product;
+        // HP/Poly region suffix: "8X231AA#AC3" is the same part as "8X231AA".
+        if (! $found && str_contains($partNo, '#')) {
+            $found = static::findByPartNo(strstr($partNo, '#', true));
+        }
+
+        return $found;
     }
 
     /**

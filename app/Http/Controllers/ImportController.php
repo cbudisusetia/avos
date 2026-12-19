@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\ImportBatch;
 use App\Models\ImportRow;
+use App\Services\Import\OpeningStockImporter;
 use App\Services\Import\SupplierPoImporter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
@@ -59,6 +60,21 @@ class ImportController extends Controller
         return redirect()->route('imports.show', $batch)->with('status', __(':n file(s) read. Check them, then import.', ['n' => count($files)]));
     }
 
+    /** Opening stock: the opname sheet plus (optionally) the Accurate inventory valuation export. */
+    public function storeStock(Request $request, OpeningStockImporter $stock)
+    {
+        $request->validate([
+            'opname' => ['required', 'file', 'max:20480', 'mimes:xlsx,xls'],
+            'valuation' => ['nullable', 'file', 'max:20480', 'mimes:xlsx,xls'],
+        ]);
+        $op = $request->file('opname');
+        $val = $request->file('valuation');
+        $batch = $stock->stage($op->getRealPath(), $val?->getRealPath(), $request->user(),
+            ['opname' => $op->getClientOriginalName(), 'valuation' => $val?->getClientOriginalName()]);
+
+        return redirect()->route('imports.show', $batch)->with('status', __('Stock files read. Check the lines, then book them as opening stock.'));
+    }
+
     private function unzip(string $zipPath, string $tmp): array
     {
         $zip = new ZipArchive;
@@ -87,9 +103,9 @@ class ImportController extends Controller
         $counts = $batch->rows()->selectRaw('status, count(*) c')->groupBy('status')->pluck('c', 'status');
         $rows = $batch->rows()
             ->when($tab === 'skipped', fn ($q) => $q->whereIn('status', ['skipped', 'error']), fn ($q) => $q->where('status', $tab))
-            ->orderBy('date')->orderBy('number')->get();
+            ->when($batch->kind === 'opening_stock', fn ($q) => $q->orderBy('id'), fn ($q) => $q->orderBy('date')->orderBy('number'))->get();
 
-        return view('imports.show', compact('batch', 'rows', 'tab', 'counts'));
+        return view($batch->kind === 'opening_stock' ? 'imports.stock' : 'imports.show', compact('batch', 'rows', 'tab', 'counts'));
     }
 
     public function row(ImportRow $row)
@@ -105,7 +121,13 @@ class ImportController extends Controller
             'rows.*' => ['integer'],
             'open' => ['array'],
             'open.*' => ['integer'],
+            'date' => ['nullable', 'date'],
         ]);
+        if ($batch->kind === 'opening_stock') {
+            $n = app(OpeningStockImporter::class)->confirm($batch, array_map('intval', $data['rows']), $request->user(), $request->input('date'));
+
+            return back()->with('status', __(':n stock line(s) booked as opening stock.', ['n' => $n]));
+        }
         $open = array_map('intval', $data['open'] ?? []);
         $done = 0;
         $errors = [];

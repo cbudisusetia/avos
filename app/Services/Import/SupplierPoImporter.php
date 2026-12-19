@@ -184,7 +184,8 @@ class SupplierPoImporter
     public function restore(ImportRow $row): void
     {
         if ($row->status === 'skipped') {
-            $row->update(['status' => 'pending', 'reason' => $row->number ? null : 'unnumbered']);
+            $keep = $row->batch->kind === 'supplier_po' && ! $row->number ? 'unnumbered' : null;
+            $row->update(['status' => 'pending', 'reason' => $keep]);
         }
     }
 

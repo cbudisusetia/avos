@@ -96,6 +96,7 @@ Route::middleware('auth')->group(function () {
     Route::middleware('can:imports.manage')->group(function () {
         Route::get('imports', [ImportController::class, 'index'])->name('imports.index');
         Route::post('imports', [ImportController::class, 'store'])->name('imports.store');
+        Route::post('imports/stock', [ImportController::class, 'storeStock'])->name('imports.stock');
         Route::get('imports/{batch}', [ImportController::class, 'show'])->name('imports.show');
         Route::post('imports/{batch}/confirm', [ImportController::class, 'confirm'])->name('imports.confirm');
         Route::get('imports/rows/{row}', [ImportController::class, 'row'])->name('imports.row');
