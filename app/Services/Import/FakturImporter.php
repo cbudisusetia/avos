@@ -110,8 +110,8 @@ class FakturImporter
                 'ppn' => $c['ppn'] !== null ? (float) $r[$c['ppn']] : null,
                 'reference' => $c['ref'] !== null ? trim((string) $r[$c['ref']]) : null,
             ];
-            if (preg_match('#(\d{1,3})/(INV|PI)-AVT/([IVXLC]+)/(\d{4})#i', (string) $d['reference'], $n)) {
-                $d['invoice_number'] = sprintf('%02d/%s-AVT/%s/%s', $n[1], strtoupper($n[2]), strtoupper($n[3]), $n[4]);
+            if ($d['reference'] && ($inv = FakturPdfParser::invoiceNumber($d['reference'], $d['date']))) {
+                $d['invoice_number'] = $inv;
             }
             $out[] = $d;
         }

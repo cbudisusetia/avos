@@ -66,6 +66,16 @@ class FakturImportTest extends TestCase
         $this->assertTrue(Customer::where('name', 'BUYER BARU')->where('npwp', '0123456789012000')->exists());
     }
 
+    public function test_reference_typing_slips_still_find_the_invoice(): void
+    {
+        $f = fn ($r) => \App\Services\Import\FakturPdfParser::invoiceNumber($r, '2026-10-05');
+        $this->assertSame('23/INV-AVT/VIII/2026', $f('23/AVT/VIII/2026'));
+        $this->assertSame('07/INV-AVT/VI/2026', $f('07/INV-AVT/VI2026'));
+        $this->assertSame('07/INV-AVT/X/2026', $f('0010/LS/XI/2026 - 07/INV-AVT/X'));
+        $this->assertSame('05/PI-AVT/XII/2026', $f('5/PI-AVT/XII/2026'));
+        $this->assertNull($f('INV-2026-04-02-980673650'));
+    }
+
     public function test_coretax_excel_list_fills_npwp_and_faktur_numbers(): void
     {
         $this->seedBase();

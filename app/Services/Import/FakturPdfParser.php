@@ -63,9 +63,9 @@ class FakturPdfParser
         }
         if (preg_match('/Referensi\s*:\s*([^)\n]+)/i', $t, $m)) {
             $d['reference'] = trim($m[1]);
-            if (preg_match('#(\d{1,3})/(INV|PI)-AVT/([IVXLC]+)/(\d{4})#i', $m[1], $n)) {
-                $d['invoice_number'] = sprintf('%02d/%s-AVT/%s/%s', $n[1], strtoupper($n[2]), strtoupper($n[3]), $n[4]);
-            }
+        }
+        if (! empty($d['reference']) && ($inv = self::invoiceNumber($d['reference'], $d['date'] ?? null))) {
+            $d['invoice_number'] = $inv;
         }
         foreach (['buyer_name' => 'Buyer name not found.', 'buyer_npwp' => 'Buyer NPWP not found.', 'date' => 'Faktur date not found.'] as $k => $w) {
             if (empty($d[$k])) {
@@ -83,5 +83,20 @@ class FakturPdfParser
         }
 
         return (float) str_replace(['.', ','], ['', '.'], $m[1]);
+    }
+
+    /**
+     * AVOS invoice number from a faktur "Referensi", tolerating typing slips seen in Coretax:
+     * "23/AVT/VIII/2026" (no INV), "07/INV-AVT/VI2026" (no slash), "07/INV-AVT/X" (no year: faktur year).
+     */
+    public static function invoiceNumber(string $ref, ?string $fakturDate = null): ?string
+    {
+        if (preg_match('#(\d{1,3})\s*/\s*(?:(INV|PI)-)?AVT\s*/\s*([IVXLC]+)\s*/?\s*(\d{4})?(?![\dIVXLC])#i', $ref, $n)) {
+            $year = ! empty($n[4]) ? $n[4] : ($fakturDate ? substr($fakturDate, 0, 4) : null);
+
+            return $year ? sprintf('%02d/%s-AVT/%s/%s', $n[1], strtoupper($n[2] ?: 'INV'), strtoupper($n[3]), $year) : null;
+        }
+
+        return null;
     }
 }
