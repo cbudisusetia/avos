@@ -169,4 +169,12 @@ class InvoiceImportTest extends TestCase
         $this->actingAs($ops)->post(route('imports.renumber', $row))->assertSessionHasNoErrors();
         $this->assertSame('08/INV-AVT/XI/2026-B', $row->fresh()->number);
     }
+
+    public function test_invoice_made_from_pi_template_still_has_its_number(): void
+    {
+        $path = $this->make('Karunia INV Logitech2.xlsx', ['label' => 'PI No. :', 'number' => '04/INV-AVT/I/2026']);
+        $d = app(\App\Services\Import\CustomerInvoiceParser::class)->parse($path, 'Karunia INV Logitech2.xlsx');
+        $this->assertFalse($d['is_proforma']);
+        $this->assertSame('04/INV-AVT/I/2026', $d['number']);
+    }
 }

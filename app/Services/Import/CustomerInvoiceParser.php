@@ -42,7 +42,8 @@ class CustomerInvoiceParser
             'is_proforma' => $titleText ? str_contains($titleText, 'PROFORMA') : (bool) preg_match('/pro-?\s?inv|\bPI\b/i', $fileName),
             'cancelled' => (bool) preg_match('/cancel/i', $fileName),
             'revision' => preg_match('/\brev\s*(\d+)/i', $fileName, $m) ? (int) $m[1] : 0,
-            'number' => $this->after($rows, '/^(Proforma\s+)?(Invoice|INV)\s+No\.?\s*:?$/i'),
+            // Some invoices were made from the PI template and still say "PI No. :".
+            'number' => $this->after($rows, '/^((Proforma\s+)?(Invoice|INV)|PI)\s+No\.?\s*:?$/i') ?: $this->firstMatch($rows, '#^\d{1,3}\s*/\s*(INV|PI)-AVT\s*/\s*[IVXLC]+\s*/\s*\d{4}$#i'),
             'date' => $this->date($this->after($rows, '/^Date\s*:?$/i', true)),
             'customer_po' => $this->after($rows, '/^PO\s+No\.?\s*:?$/i'),
             'sales_rep' => $this->after($rows, '/^Sales\s+Rep\.?\s*:?$/i'),
@@ -283,5 +284,19 @@ class CustomerInvoiceParser
         } catch (\Throwable) {
             return null;
         }
+    }
+
+    /** First cell anywhere in the header area that looks like a document number. */
+    private function firstMatch(array $rows, string $pattern): ?string
+    {
+        foreach (array_slice($rows, 0, 15) as $row) {
+            foreach ($row as $c) {
+                if (is_string($c) && preg_match($pattern, trim($c))) {
+                    return preg_replace('/\s+/', '', trim($c));
+                }
+            }
+        }
+
+        return null;
     }
 }
