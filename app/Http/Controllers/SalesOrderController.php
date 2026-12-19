@@ -20,9 +20,9 @@ class SalesOrderController extends Controller
     public function index(Request $request)
     {
         $u = $request->user();
-        $orders = SalesOrder::with(['customer', 'project', 'sales'])
+        $orders = SalesOrder::with(['customer', 'endUser', 'project', 'sales'])
             ->when(! $u->isSuperuser() && ! $u->hasRole('operations'), fn ($q) => $q->where('sales_user_id', $u->id))
-            ->when($request->q, fn ($q, $s) => $q->where(fn ($w) => $w->where('customer_po_no', 'like', "%$s%")->orWhereHas('customer', fn ($c) => $c->where('name', 'like', "%$s%"))->orWhereHas('project', fn ($p) => $p->where('code', 'like', "%$s%"))))
+            ->when($request->q, fn ($q, $s) => $q->where(fn ($w) => $w->where('customer_po_no', 'like', "%$s%")->orWhereHas('customer', fn ($c) => $c->where('name', 'like', "%$s%"))->orWhereHas('endUser', fn ($c) => $c->where('name', 'like', "%$s%"))->orWhereHas('project', fn ($p) => $p->where('code', 'like', "%$s%"))))
             ->when($request->kind, fn ($q, $k) => $q->where('kind', $k))
             ->latest('customer_po_date')->latest('id')->paginate(25)->withQueryString();
 
@@ -52,6 +52,7 @@ class SalesOrderController extends Controller
             'quotation_id' => ['nullable', 'exists:quotations,id'],
             'customer_id' => ['required', 'exists:customers,id'],
             'site_id' => ['nullable', 'exists:customer_sites,id'],
+            'end_user_id' => ['nullable', 'exists:customers,id', 'different:customer_id'],
             'customer_po_no' => ['required', 'string', 'max:100'],
             'customer_po_date' => ['required', 'date'],
             'kind' => ['required', 'in:simple,project'],

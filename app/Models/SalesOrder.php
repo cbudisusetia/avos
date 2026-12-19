@@ -14,6 +14,7 @@ class SalesOrder extends Model
     protected $casts = ['customer_po_date' => 'date', 'bill_to' => 'array', 'overdue_override' => 'boolean'];
 
     public function customer() { return $this->belongsTo(Customer::class); }
+    public function endUser() { return $this->belongsTo(Customer::class, 'end_user_id'); }
     public function site() { return $this->belongsTo(CustomerSite::class, 'site_id'); }
     public function quotation() { return $this->belongsTo(Quotation::class); }
     public function project() { return $this->belongsTo(Project::class); }

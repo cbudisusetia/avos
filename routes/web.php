@@ -101,6 +101,7 @@ Route::middleware('auth')->group(function () {
         Route::get('imports/{batch}', [ImportController::class, 'show'])->name('imports.show');
         Route::post('imports/{batch}/confirm', [ImportController::class, 'confirm'])->name('imports.confirm');
         Route::get('imports/rows/{row}', [ImportController::class, 'row'])->name('imports.row');
+        Route::post('imports/rows/{row}/options', [ImportController::class, 'options'])->name('imports.options');
         Route::post('imports/rows/{row}/skip', [ImportController::class, 'skip'])->name('imports.skip');
         Route::post('imports/rows/{row}/restore', [ImportController::class, 'restore'])->name('imports.restore');
     });

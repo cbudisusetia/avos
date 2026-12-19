@@ -6,6 +6,7 @@ use App\Models\ImportBatch;
 use App\Models\ImportRow;
 use App\Services\Import\CustomerInvoiceImporter;
 use App\Services\Import\OpeningStockImporter;
+use App\Services\Import\ProjectImporter;
 use App\Services\Import\SupplierPoImporter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
@@ -35,7 +36,7 @@ class ImportController extends Controller
         $request->validate([
             'files' => ['required', 'array', 'max:20'],
             'files.*' => ['file', 'max:51200', 'mimes:xlsx,xls,zip'],
-            'kind' => ['nullable', 'in:supplier_po,customer_invoice'],
+            'kind' => ['nullable', 'in:supplier_po,customer_invoice,project'],
         ]);
         $tmp = storage_path('app/import-tmp/'.Str::random(12));
         File::ensureDirectoryExists($tmp);
@@ -54,9 +55,11 @@ class ImportController extends Controller
             if (! $files) {
                 throw ValidationException::withMessages(['files' => __('No Excel files found in the upload.')]);
             }
-            $batch = $request->input('kind') === 'customer_invoice'
-                ? app(CustomerInvoiceImporter::class)->stage($files, $request->user())
-                : $this->importer->stage($files, $request->user());
+            $batch = match ($request->input('kind')) {
+                'customer_invoice' => app(CustomerInvoiceImporter::class)->stage($files, $request->user()),
+                'project' => app(ProjectImporter::class)->stage($files, $request->user()),
+                default => $this->importer->stage($files, $request->user()),
+            };
         } finally {
             File::deleteDirectory($tmp); // the Excel files are not kept; the parsed data is
         }
@@ -114,7 +117,42 @@ class ImportController extends Controller
 
     public function row(ImportRow $row)
     {
+        if ($row->batch->kind === 'project') {
+            return view('imports.project', ['row' => $row, 'd' => $row->data ?? [], 'o' => $row->data['options'] ?? []]);
+        }
+
         return view('imports.row', ['row' => $row, 'd' => $row->data ?? []]);
+    }
+
+    /** Project import settings (customer per customer PO, end user, status, terms); optionally import right away. */
+    public function options(Request $request, ImportRow $row, ProjectImporter $projects)
+    {
+        abort_unless($row->batch->kind === 'project' && $row->status === 'pending', 404);
+        $o = $request->validate([
+            'name' => ['required', 'string', 'max:250'],
+            'customer' => ['required', 'string', 'max:250'],
+            'end_user' => ['nullable', 'string', 'max:250'],
+            'status' => ['required', 'in:'.implode(',', ProjectImporter::STATUSES)],
+            'bast_date' => ['nullable', 'date', 'required_if:status,bast_signed,closed'],
+            'dp_pct' => ['nullable', 'numeric', 'min:0', 'max:99'],
+            'trigger' => ['required', 'in:do,bast'],
+            'days' => ['nullable', 'integer', 'min:0', 'max:365'],
+            'groups' => ['array'],
+            'groups.*.customer' => ['nullable', 'string', 'max:250'],
+            'groups.*.po_no' => ['required', 'string', 'max:100'],
+            'groups.*.po_date' => ['nullable', 'date'],
+        ]);
+        // Group keys are the site labels from the file; the form sends them by position.
+        $keys = array_keys($row->data['options']['groups'] ?? []);
+        $o['groups'] = collect($o['groups'] ?? [])->mapWithKeys(fn ($g, $i) => [$keys[$i] ?? $i => $g])->all();
+        $projects->saveOptions($row, $o);
+        if ($request->boolean('import')) {
+            $project = $projects->confirm($row->fresh(), $request->user());
+
+            return redirect()->route('projects.show', $project)->with('status', __('Project :c imported.', ['c' => $project->code]));
+        }
+
+        return back()->with('status', __('Saved.'));
     }
 
     /** Import the ticked rows; the ones ticked "still open" become active POs. */
@@ -135,17 +173,25 @@ class ImportController extends Controller
         $open = array_map('intval', $data['open'] ?? []);
         $done = 0;
         $errors = [];
-        $importer = $batch->kind === 'customer_invoice' ? app(CustomerInvoiceImporter::class) : $this->importer;
+        $importer = match ($batch->kind) {
+            'customer_invoice' => app(CustomerInvoiceImporter::class),
+            'project' => app(ProjectImporter::class),
+            default => $this->importer,
+        };
         foreach ($batch->rows()->whereIn('id', $data['rows'])->whereIn('status', ['pending', 'skipped'])->get() as $row) {
             try {
-                $importer->confirm($row, $request->user(), in_array($row->id, $open, true));
+                $batch->kind === 'project' ? $importer->confirm($row, $request->user()) : $importer->confirm($row, $request->user(), in_array($row->id, $open, true));
                 $done++;
             } catch (ValidationException $e) {
                 $errors[] = $row->file_name.': '.collect($e->errors())->flatten()->first();
             }
         }
 
-        $back = back()->with('status', $batch->kind === 'customer_invoice' ? __(':n invoice(s) imported.', ['n' => $done]) : __(':n PO(s) imported.', ['n' => $done]));
+        $back = back()->with('status', match ($batch->kind) {
+            'customer_invoice' => __(':n invoice(s) imported.', ['n' => $done]),
+            'project' => __(':n project(s) imported.', ['n' => $done]),
+            default => __(':n PO(s) imported.', ['n' => $done]),
+        });
 
         return $errors ? $back->withErrors(['rows' => implode(' | ', $errors)]) : $back;
     }

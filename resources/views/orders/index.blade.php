@@ -18,7 +18,7 @@
       <tr>
         <td class="mono"><a href="{{ route('orders.show', $o) }}">{{ $o->customer_po_no }}</a></td>
         <td class="nowrap">{{ $o->customer_po_date->format('d M Y') }}</td>
-        <td>{{ $o->customer->name }}</td>
+        <td>{{ $o->customer->name }}@if($o->endUser)<div class="muted small">{{ __('End user') }}: {{ $o->endUser->name }}</div>@endif</td>
         <td>@if($o->project)<span class="badge blue mono">{{ $o->project->code }}</span>@else<span class="badge">{{ __('Simple order') }}</span>@endif</td>
         <td>@include('partials.doc-status', ['status' => $o->status])</td>
         <td class="num">{{ idr($o->total) }}</td>

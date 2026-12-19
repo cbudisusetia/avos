@@ -14,6 +14,7 @@ class Project extends Model
     protected $casts = ['est_start_date' => 'date', 'est_do_date' => 'date', 'est_bast_date' => 'date', 'est_final_payment_date' => 'date', 'actual_start_date' => 'date', 'bast_date' => 'date'];
 
     public function customer() { return $this->belongsTo(Customer::class); }
+    public function endUser() { return $this->belongsTo(Customer::class, 'end_user_id'); }
     public function site() { return $this->belongsTo(CustomerSite::class, 'site_id'); }
     public function pm() { return $this->belongsTo(User::class, 'pm_user_id'); }
     public function accountManagers() { return $this->belongsToMany(User::class, 'project_sales')->withPivot(['share_pct', 'commission_pct']); }

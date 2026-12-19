@@ -5,7 +5,7 @@
 <div class="page-head">
   <div class="grow">
     <h1 class="mono">{{ $order->customer_po_no }} @include('partials.doc-status', ['status' => $order->status])</h1>
-    <div class="sub">{{ $order->customer->name }} · {{ $order->customer_po_date->format('d M Y') }} · {{ $order->sales?->name }}
+    <div class="sub">{{ $order->customer->name }}@if($order->endUser) → {{ __('End user') }}: {{ $order->endUser->name }}@endif · {{ $order->customer_po_date->format('d M Y') }} · {{ $order->sales?->name }}
       @if($order->quotation) · <a href="{{ route('quotations.show', $order->quotation) }}">{{ $order->quotation->displayNumber() }}</a>@endif</div>
   </div>
   <div class="actions">

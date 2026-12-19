@@ -16,7 +16,7 @@
       <tr>
         <td class="mono"><a href="{{ route('projects.show', $p) }}">{{ $p->code }}</a></td>
         <td>{{ $p->name }}</td>
-        <td>{{ $p->customer->name }}</td>
+        <td>{{ $p->customer->name }}@if($p->endUser)<div class="muted small">{{ __('End user') }}: {{ $p->endUser->name }}</div>@endif</td>
         <td class="small">{{ $p->pm?->name ?? '-' }}</td>
         <td><span class="badge {{ in_array($p->status, ['closed', 'bast_signed']) ? 'green' : ($p->status === 'cancelled' ? 'red' : 'blue') }}">{{ $statuses[$p->status] ?? $p->status }}</span></td>
         <td class="nowrap small">{{ $p->est_bast_date?->format('d M Y') ?? '-' }}</td>

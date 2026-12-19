@@ -10,7 +10,7 @@
 <div class="page-head">
   <div class="grow">
     <h1><span class="mono">{{ $project->code }}</span> · {{ $project->name }}</h1>
-    <div class="sub">{{ $project->customer->name }} @if($project->site) · {{ $project->site->name }} @endif · PM: {{ $project->pm?->name ?? __('not set') }} · {{ __('AM') }}: {{ $project->accountManagers->pluck('name')->join(', ') ?: '-' }}</div>
+    <div class="sub">{{ $project->customer->name }}@if($project->endUser) → {{ __('End user') }}: {{ $project->endUser->name }}@endif @if($project->site) · {{ $project->site->name }} @endif · PM: {{ $project->pm?->name ?? __('not set') }} · {{ __('AM') }}: {{ $project->accountManagers->pluck('name')->join(', ') ?: '-' }}</div>
   </div>
   <div class="actions"><span class="badge blue">{{ $statuses[$project->status] ?? $project->status }}</span>
     @if($u->isSuperuser() || $project->pm_user_id === $u->id)<a class="btn primary" href="{{ route('bast.create', $project) }}">{{ __('New BAST') }}</a>@endif</div>
@@ -42,6 +42,27 @@
   </div></div>
 </div>
 
+@if($u->canDo('products.cost'))
+@php
+  $sell = $project->salesOrders->sum('dpp');
+  $cost = $project->salesOrders->flatMap->lines->sum(fn ($l) => (float) $l->qty * (float) $l->est_unit_cost);
+  $over = $project->costLines->sum(fn ($c) => (float) ($c->actual ?: $c->estimate));
+  $fees = $project->fees()->sum('amount');
+  $net = $sell - $cost - $over - $fees;
+  $cats = ['shipment' => __('Shipment / courier'), 'support' => __('Post-sales support'), 'cost_of_money' => __('Cost of money'), 'local_material' => __('Local material'), 'misc' => __('Miscellaneous')];
+@endphp
+<div class="card" style="margin-top:16px"><div class="card-head"><h2>{{ __('Costing (estimate)') }}</h2><span class="muted small">{{ __('Excl. PPN') }}</span></div>
+  <div class="table-wrap"><table class="table"><tbody>
+    <tr><td>{{ __('Selling price (customer POs)') }}</td><td class="num">{{ idr($sell) }}</td></tr>
+    <tr><td>{{ __('Cost of goods and services') }}</td><td class="num">{{ idr(-$cost) }}</td></tr>
+    <tr><td><strong>{{ __('Gross margin') }}</strong></td><td class="num"><strong>{{ idr($sell - $cost) }}</strong></td></tr>
+    @foreach($project->costLines as $c)<tr><td class="small">{{ $cats[$c->category] ?? $c->category }} · {{ $c->description }}</td><td class="num">{{ idr(-($c->actual ?: $c->estimate)) }}</td></tr>@endforeach
+    @if($fees)<tr><td class="small">{{ __('Fees (CB)') }}</td><td class="num">{{ idr(-$fees) }}</td></tr>@endif
+    <tr><td><strong>{{ __('Net margin') }}</strong></td><td class="num"><strong>{{ idr($net) }}</strong> @if($sell > 0)<span class="muted small">({{ number_format($net / $sell * 100, 1, ',', '.') }}%)</span>@endif</td></tr>
+  </tbody></table></div>
+</div>
+@endif
+
 @if($canEdit)
 <form method="POST" action="{{ route('projects.update', $project) }}" class="card" style="margin-top:16px">@csrf @method('PUT')
   <div class="card-head"><h2>{{ __('Project details') }}</h2></div>
@@ -49,6 +70,7 @@
     <x-field name="name" :label="__('Name')" :value="$project->name" required/>
     <x-field name="pm_user_id" type="select" :label="__('Project manager')" :value="$project->pm_user_id" :options="$pms->pluck('name', 'id')"/>
     <x-field name="status" type="select" :label="__('Status')" :value="$project->status" :options="$statuses" required/>
+    <x-field name="end_user_id" type="select" :label="__('End user (if the customer is a reseller or contractor)')" :value="$project->end_user_id" :options="$customers->pluck('name', 'id')"/>
     <x-field name="type_of_work" :label="__('Type of work')" :value="$project->type_of_work"/>
     <x-field name="est_start_date" type="date" :label="__('Est. start')" :value="$project->est_start_date?->toDateString()"/>
     <x-field name="est_do_date" type="date" :label="__('Est. DO')" :value="$project->est_do_date?->toDateString()"/>

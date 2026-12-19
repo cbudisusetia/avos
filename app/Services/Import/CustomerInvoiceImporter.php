@@ -22,6 +22,8 @@ use Illuminate\Validation\ValidationException;
  */
 class CustomerInvoiceImporter
 {
+    use Concerns\MatchesCustomers;
+
     public function __construct(private CustomerInvoiceParser $parser) {}
 
     /** @param array<string,string> $files path => original name */
@@ -234,42 +236,13 @@ class CustomerInvoiceImporter
     private function customer(array $d): Customer
     {
         $name = trim((string) ($d['bill_to'][0] ?? '')) ?: __('Unknown customer');
-        $key = $this->key($name);
-        if ($c = Customer::all()->first(fn ($c) => $this->key($c->name) === $key)) {
-            return $c;
-        }
         $contact = (string) $d['bill_contact'];
-        $c = Customer::create([
-            'code' => $this->code($name), 'name' => Str::limit($name, 250, ''),
+
+        return $this->findOrCreateCustomer($name, [
             'tax_address' => implode("\n", array_slice($d['bill_to'], 1)) ?: null,
             'email' => str_contains($contact, '@') ? Str::limit($contact, 250, '') : null,
             'phone' => $contact !== '' && ! str_contains($contact, '@') ? Str::limit($contact, 50, '') : null,
-            'type' => preg_match('/BPJS|kementerian|dinas|pemerintah|\bBUMN\b|persero/i', $name) ? 'government' : 'end_user',
             'payment_term_days' => $this->termDays($d['payment_terms']),
-            'notes' => __('Created by Excel import, please check.'),
-        ]);
-        AuditLog::record('customer_auto_created', $c, null, ['name' => $name], 'From invoice import');
-
-        return $c;
-    }
-
-    private function key(string $name): string
-    {
-        $n = Str::lower($name);
-        $n = preg_replace('/^(pt|cv)\.?\s+/', '', $n);
-
-        return preg_replace('/[^a-z0-9]/', '', preg_replace('/\b(tbk|persero)\b/', '', $n));
-    }
-
-    private function code(string $name): string
-    {
-        $words = preg_split('/\s+/', trim(preg_replace('/^(PT|CV)\.?\s+/i', '', preg_replace('/[^A-Za-z ]/', ' ', $name))));
-        $base = Str::upper(count($words) > 1 ? implode('', array_map(fn ($w) => $w[0] ?? '', array_slice($words, 0, 4))) : Str::substr($words[0] ?? 'CUS', 0, 4)) ?: 'CUS';
-        $code = $base;
-        for ($i = 2; Customer::where('code', $code)->exists(); $i++) {
-            $code = $base.$i;
-        }
-
-        return $code;
+        ], 'invoice import');
     }
 }
