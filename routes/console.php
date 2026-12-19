@@ -52,6 +52,19 @@ Artisan::command('avos:import-invoices {dir} {--user=admin : username that does 
     $this->info('Batch #'.$batch->id.': '.json_encode($batch->rows()->selectRaw('status, count(*) c')->groupBy('status')->pluck('c', 'status')));
 })->purpose('Read customer invoice Excel files from a folder for import');
 
+Artisan::command('avos:import-customer-pos {dir} {--user=admin : username that does the import}', function (\App\Services\Import\CustomerPoFileImporter $importer) {
+    $user = \App\Models\User::where('username', $this->option('user'))->firstOrFail();
+    $files = [];
+    foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(rtrim($this->argument('dir'), '/'), FilesystemIterator::SKIP_DOTS)) as $f) {
+        if (preg_match('/\.('.\App\Services\Import\CustomerPoFileImporter::EXT.')$/i', $f->getFilename())) {
+            $files[$f->getPathname()] = $f->getFilename();
+        }
+    }
+    ksort($files);
+    $batch = $importer->stage($files, $user, 'folder '.basename($this->argument('dir')));
+    $this->info('Batch #'.$batch->id.': '.$batch->rows()->count().' files, '.$batch->rows()->whereNull('reason')->count().' matched. Check them in Data import.');
+})->purpose('Read customer PO copies (PDF/JPG) from a folder and match them to orders/invoices');
+
 // Create or update users from a CSV: name,username,email,roles (separated by ;),commission_pct.
 // New users get a temporary password (printed once) that must be changed at first sign-in. No email is sent.
 Artisan::command('avos:users {csv}', function () {

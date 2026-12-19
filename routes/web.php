@@ -139,6 +139,7 @@ Route::middleware('auth')->group(function () {
         Route::post('imports/stock', [ImportController::class, 'storeStock'])->name('imports.stock');
         Route::get('imports/{batch}', [ImportController::class, 'show'])->name('imports.show');
         Route::post('imports/{batch}/confirm', [ImportController::class, 'confirm'])->name('imports.confirm');
+        Route::post('imports/{batch}/rematch', [ImportController::class, 'rematch'])->name('imports.rematch');
         Route::get('imports/rows/{row}', [ImportController::class, 'row'])->name('imports.row');
         Route::post('imports/rows/{row}/options', [ImportController::class, 'options'])->name('imports.options');
         Route::post('imports/rows/{row}/skip', [ImportController::class, 'skip'])->name('imports.skip');

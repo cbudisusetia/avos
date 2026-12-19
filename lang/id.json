@@ -1251,5 +1251,21 @@
     "Upload on the BAST page when signed": "Unggah di halaman BAST setelah ditandatangani",
     "Open document": "Buka",
     "Branch": "Cabang",
-    "SWIFT code": "Kode SWIFT"
+    "SWIFT code": "Kode SWIFT",
+    "No customer PO or invoice in AVOS matches this file yet.": "Belum ada PO customer atau invoice di AVOS yang cocok dengan file ini.",
+    "PO no. :no is not in AVOS.": "No. PO :no tidak ada di AVOS.",
+    "Image file: only the file name was checked.": "File gambar: hanya nama file yang dicek.",
+    ":n PO copy file(s) attached.": ":n file salinan PO dilampirkan.",
+    ":n of :total file(s) matched.": ":n dari :total file cocok.",
+    "No match yet": "Belum cocok",
+    "Attached": "Dilampirkan",
+    "Customer PO copies (PDF / photo)": "Salinan PO customer (PDF / foto)",
+    "Match again": "Cocokkan ulang",
+    "Attach to": "Lampirkan ke",
+    "Type the PO no.": "Ketik no. PO",
+    "Find": "Cari",
+    "Attach ticked files": "Lampirkan file yang dicentang",
+    "Files are matched by PO number in the file name or PDF text, to customer POs in AVOS and to imported invoices that name the PO. The copy then appears on the order and in the invoice billing pack. No match yet? Import the invoices first and press \"Match again\", or type the PO number.": "File dicocokkan lewat nomor PO di nama file atau teks PDF, ke PO customer di AVOS dan ke invoice hasil impor yang menyebut PO tersebut. Salinannya lalu muncul di PO customer dan di Dokumen penagihan invoice. Belum cocok? Impor invoice dulu lalu tekan \"Cocokkan ulang\", atau ketik nomor PO-nya.",
+    "Files (Excel, PDF, photo) or one .zip of the folder": "File (Excel, PDF, foto) atau satu .zip berisi folder",
+    "Customer PO copies": "Salinan PO customer"
 }

@@ -22,7 +22,7 @@ class InvoicePackController extends Controller
         [$dos, $basts] = $this->related($invoice);
         $invoice->load(['customer', 'salesOrder.attachments', 'attachments']);
         $files = collect()
-            ->concat($invoice->attachments->map(fn ($a) => ['group' => $a->category === 'faktur_pajak' ? 'faktur' : 'other', 'a' => $a]))
+            ->concat($invoice->attachments->map(fn ($a) => ['group' => match ($a->category) { 'faktur_pajak' => 'faktur', 'customer_po' => 'po', default => 'other' }, 'a' => $a]))
             ->concat(($invoice->salesOrder?->attachments ?? collect())->map(fn ($a) => ['group' => 'po', 'a' => $a]))
             ->concat($dos->flatMap(fn ($d) => $d->attachments->map(fn ($a) => ['group' => 'do', 'a' => $a])))
             ->concat($basts->flatMap(fn ($b) => $b->attachments->map(fn ($a) => ['group' => 'bast', 'a' => $a])))

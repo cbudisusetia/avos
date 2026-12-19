@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\ImportBatch;
 use App\Models\ImportRow;
+use App\Services\Import\CustomerPoFileImporter;
 use App\Services\Import\CustomerInvoiceImporter;
 use App\Services\Import\OpeningStockImporter;
 use App\Services\Import\ProjectImporter;
@@ -35,8 +36,8 @@ class ImportController extends Controller
     {
         $request->validate([
             'files' => ['required', 'array', 'max:20'],
-            'files.*' => ['file', 'max:51200', 'mimes:xlsx,xls,zip,pdf'],
-            'kind' => ['nullable', 'in:supplier_po,customer_invoice,project,faktur'],
+            'files.*' => ['file', 'max:51200', 'mimes:xlsx,xls,zip,pdf,jpg,jpeg,png'],
+            'kind' => ['nullable', 'in:supplier_po,customer_invoice,project,faktur,customer_po'],
         ]);
         $tmp = storage_path('app/import-tmp/'.Str::random(12));
         File::ensureDirectoryExists($tmp);
@@ -45,7 +46,7 @@ class ImportController extends Controller
             foreach ($request->file('files') as $upload) {
                 $name = $upload->getClientOriginalName();
                 if (Str::lower($upload->getClientOriginalExtension()) === 'zip') {
-                    $files += $this->unzip($upload->getRealPath(), $tmp, $request->input('kind') === 'faktur' ? 'pdf' : 'xlsx?');
+                    $files += $this->unzip($upload->getRealPath(), $tmp, match ($request->input('kind')) { 'faktur' => 'pdf', 'customer_po' => '(?:'.CustomerPoFileImporter::EXT.')', default => 'xlsx?' });
                 } else {
                     $path = $tmp.'/'.count($files).'.'.Str::lower($upload->getClientOriginalExtension());
                     copy($upload->getRealPath(), $path);
@@ -59,6 +60,7 @@ class ImportController extends Controller
                 'customer_invoice' => app(CustomerInvoiceImporter::class)->stage($files, $request->user()),
                 'project' => app(ProjectImporter::class)->stage($files, $request->user()),
                 'faktur' => app(\App\Services\Import\FakturImporter::class)->stage($files, $request->user()),
+                'customer_po' => app(CustomerPoFileImporter::class)->stage($files, $request->user()),
                 default => $this->importer->stage($files, $request->user()),
             };
         } finally {
@@ -131,13 +133,18 @@ class ImportController extends Controller
             ->when($tab === 'skipped', fn ($q) => $q->whereIn('status', ['skipped', 'error']), fn ($q) => $q->where('status', $tab))
             ->when($batch->kind === 'opening_stock', fn ($q) => $q->orderBy('id'), fn ($q) => $q->orderBy('date')->orderBy('number'))->get();
 
-        return view($batch->kind === 'opening_stock' ? 'imports.stock' : 'imports.show', compact('batch', 'rows', 'tab', 'counts'));
+        return view(match ($batch->kind) { 'opening_stock' => 'imports.stock', 'customer_po' => 'imports.po-copies', default => 'imports.show' }, compact('batch', 'rows', 'tab', 'counts'));
     }
 
     public function row(ImportRow $row)
     {
         if ($row->batch->kind === 'project') {
             return view('imports.project', ['row' => $row, 'd' => $row->data ?? [], 'o' => $row->data['options'] ?? []]);
+        }
+        if ($row->batch->kind === 'customer_po') {
+            abort_unless(\Illuminate\Support\Facades\Storage::disk('local')->exists($row->data['path'] ?? ''), 404);
+
+            return \Illuminate\Support\Facades\Storage::disk('local')->response($row->data['path'], $row->file_name, ['Content-Type' => $row->data['mime']]);
         }
 
         return view('imports.row', ['row' => $row, 'd' => $row->data ?? []]);
@@ -196,11 +203,12 @@ class ImportController extends Controller
             'customer_invoice' => app(CustomerInvoiceImporter::class),
             'project' => app(ProjectImporter::class),
             'faktur' => app(\App\Services\Import\FakturImporter::class),
+            'customer_po' => app(CustomerPoFileImporter::class),
             default => $this->importer,
         };
         foreach ($batch->rows()->whereIn('id', $data['rows'])->whereIn('status', ['pending', 'skipped'])->get() as $row) {
             try {
-                in_array($batch->kind, ['project', 'faktur'], true) ? $importer->confirm($row, $request->user()) : $importer->confirm($row, $request->user(), in_array($row->id, $open, true));
+                in_array($batch->kind, ['project', 'faktur', 'customer_po'], true) ? $importer->confirm($row, $request->user()) : $importer->confirm($row, $request->user(), in_array($row->id, $open, true));
                 $done++;
             } catch (ValidationException $e) {
                 $errors[] = $row->file_name.': '.collect($e->errors())->flatten()->first();
@@ -211,6 +219,7 @@ class ImportController extends Controller
             'customer_invoice' => __(':n invoice(s) imported.', ['n' => $done]),
             'project' => __(':n project(s) imported.', ['n' => $done]),
             'faktur' => __(':n faktur(s) imported: customer tax data updated.', ['n' => $done]),
+            'customer_po' => __(':n PO copy file(s) attached.', ['n' => $done]),
             default => __(':n PO(s) imported.', ['n' => $done]),
         });
 
@@ -219,15 +228,29 @@ class ImportController extends Controller
 
     public function skip(Request $request, ImportRow $row)
     {
-        $this->importer->skip($row, $request->user());
+        ($row->batch->kind === 'customer_po' ? app(CustomerPoFileImporter::class) : $this->importer)->skip($row, $request->user());
 
         return back();
     }
 
     public function restore(ImportRow $row)
     {
-        $this->importer->restore($row);
+        ($row->batch->kind === 'customer_po' ? app(CustomerPoFileImporter::class) : $this->importer)->restore($row);
 
         return back();
+    }
+
+    /** Customer PO copies: match again (after the invoice import) or with a PO number typed by the user. */
+    public function rematch(Request $request, ImportBatch $batch)
+    {
+        abort_unless($batch->kind === 'customer_po', 404);
+        $data = $request->validate(['row' => ['nullable', 'integer'], 'po_no' => ['nullable', 'string', 'max:100']]);
+        $importer = app(CustomerPoFileImporter::class);
+        $rows = $batch->rows()->where('status', 'pending')->when($data['row'] ?? null, fn ($q, $id) => $q->whereKey($id))->get();
+        foreach ($rows as $row) {
+            $importer->rematch($row, filled($data['po_no'] ?? null) ? $data['po_no'] : null);
+        }
+
+        return back()->with('status', __(':n of :total file(s) matched.', ['n' => $rows->filter(fn ($r) => ! empty($r->fresh()->data['targets']))->count(), 'total' => $rows->count()]));
     }
 }

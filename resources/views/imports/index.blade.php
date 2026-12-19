@@ -7,9 +7,9 @@
     <h3 style="margin-top:0">{{ __('Supplier POs or customer invoices from Excel') }}</h3>
     <form method="POST" action="{{ route('imports.store') }}" enctype="multipart/form-data">@csrf
       <div class="field"><label for="kind">{{ __('Type of files') }}</label>
-        <select id="kind" name="kind"><option value="supplier_po">{{ __('Supplier POs') }}</option><option value="customer_invoice" @selected(old('kind') === 'customer_invoice')>{{ __('Customer invoices') }}</option><option value="project" @selected(old('kind') === 'project')>{{ __('Running projects (Project Costing 3.5)') }}</option><option value="faktur" @selected(old('kind') === 'faktur')>{{ __('Faktur Pajak PDF from Coretax') }}</option></select></div>
-      <div class="field"><label for="files">{{ __('Excel files (.xlsx) or one .zip of the folder') }}</label>
-        <input type="file" id="files" name="files[]" multiple accept=".xlsx,.xls,.zip,.pdf" required>
+        <select id="kind" name="kind"><option value="supplier_po">{{ __('Supplier POs') }}</option><option value="customer_invoice" @selected(old('kind') === 'customer_invoice')>{{ __('Customer invoices') }}</option><option value="project" @selected(old('kind') === 'project')>{{ __('Running projects (Project Costing 3.5)') }}</option><option value="faktur" @selected(old('kind') === 'faktur')>{{ __('Faktur Pajak PDF from Coretax') }}</option><option value="customer_po" @selected(old('kind') === 'customer_po')>{{ __('Customer PO copies (PDF / photo)') }}</option></select></div>
+      <div class="field"><label for="files">{{ __('Files (Excel, PDF, photo) or one .zip of the folder') }}</label>
+        <input type="file" id="files" name="files[]" multiple accept=".xlsx,.xls,.zip,.pdf,.jpg,.jpeg,.png" required>
         @error('files')<div class="error">{{ $message }}</div>@enderror @error('files.*')<div class="error">{{ $message }}</div>@enderror</div>
       <p class="muted small">{{ __('Up to 20 files per upload. For a whole folder, zip it first (right click > Send to > Compressed folder).') }}</p>
       <button class="btn primary">{{ __('Read files') }}</button>
@@ -49,7 +49,7 @@
     <tbody>
     @forelse($batches as $b)
       <tr>
-        <td><a href="{{ route('imports.show', $b) }}">#{{ $b->id }} · {{ ['opening_stock' => __('Opening stock'), 'customer_invoice' => __('Customer invoices'), 'project' => __('Running projects'), 'faktur' => __('Faktur Pajak (Coretax)')][$b->kind] ?? __('Supplier POs') }} · {{ $b->created_at->format('d M Y H:i') }}</a> <span class="muted small">{{ $b->source }}</span></td>
+        <td><a href="{{ route('imports.show', $b) }}">#{{ $b->id }} · {{ ['opening_stock' => __('Opening stock'), 'customer_invoice' => __('Customer invoices'), 'project' => __('Running projects'), 'faktur' => __('Faktur Pajak (Coretax)'), 'customer_po' => __('Customer PO copies')][$b->kind] ?? __('Supplier POs') }} · {{ $b->created_at->format('d M Y H:i') }}</a> <span class="muted small">{{ $b->source }}</span></td>
         <td class="small">{{ $b->creator?->name }}</td>
         <td class="num">{{ $b->rows_count }}</td>
         <td class="num">@if($b->pending_count)<span class="badge amber">{{ $b->pending_count }}</span>@else 0 @endif</td>
