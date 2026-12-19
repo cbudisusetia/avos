@@ -157,6 +157,15 @@ class ReminderService
                 $w->invoice->number.' · '.$w->invoice->customer->name, strtoupper($w->tax_type).' '.idr($w->amount), route('invoices.show', $w->invoice), false));
         }
 
+        // Goods to replace (used spare/backup/borrowed units): every Monday until settled.
+        if ($today->isMonday()) {
+            $wh = User::active()->withRole('warehouse')->get();
+            foreach (\App\Models\StockDebt::open()->with('product')->get() as $d) {
+                $items->push($this->item('stock_debt', $d, 'week-'.$today->format('o-W'), $opsOrSupers->concat($wh)->unique('id'), __('Must be replaced'),
+                    $d->product->part_no.' · '.$d->product->name, __('Qty :n', ['n' => +$d->qty]).($d->note ? ' · '.$d->note : ''), route('stock.index').'#replace', false));
+            }
+        }
+
         return $items;
     }
 

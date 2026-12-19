@@ -18,6 +18,7 @@ use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\GoodsReceiptController;
 use App\Http\Controllers\PurchaseOrderController;
 use App\Http\Controllers\StockController;
+use App\Http\Controllers\StockDebtController;
 use App\Http\Controllers\SupplierInvoiceController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordController;
@@ -215,6 +216,9 @@ Route::middleware('auth')->group(function () {
         Route::get('stock', [StockController::class, 'index'])->name('stock.index');
         Route::get('stock/incoming', [StockController::class, 'incoming'])->name('stock.incoming');
         Route::get('stock/serial', [StockController::class, 'serial'])->name('stock.serial');
+        Route::post('stock/debts', [StockDebtController::class, 'store'])->name('stock-debts.store');
+        Route::put('stock/debts/{debt}', [StockDebtController::class, 'update'])->name('stock-debts.update');
+        Route::post('stock/debts/{debt}/settle', [StockDebtController::class, 'settle'])->name('stock-debts.settle');
         Route::get('stock/{product}', [StockController::class, 'show'])->name('stock.show');
     });
 

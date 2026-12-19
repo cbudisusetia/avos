@@ -17,7 +17,8 @@
       @foreach($po->lines as $l)
         @continue($l->qtyOutstanding() <= 0)
         <tr>
-          <td class="mono">{{ $l->product->part_no }}<div class="muted small">{{ $l->product->brand?->name }}</div></td>
+          @php $owed = \App\Models\StockDebt::open()->where('product_id', $l->product_id)->sum('qty'); @endphp
+          <td class="mono">{{ $l->product->part_no }}<div class="muted small">{{ $l->product->brand?->name }}</div>@if($owed > 0)<div><a class="badge red" href="{{ route('stock.index') }}#replace">{{ __('Must be replaced: :n', ['n' => +$owed]) }}</a></div>@endif</td>
           <td>{{ $l->description }}</td>
           <td class="num">{{ qty($l->qtyOutstanding()) }} {{ $l->uom }}</td>
           <td><input type="number" step="any" min="0" max="{{ $l->qtyOutstanding() }}" name="lines[{{ $l->id }}][qty]" value="{{ old("lines.$l->id.qty") }}" aria-label="{{ __('Qty received') }}"></td>

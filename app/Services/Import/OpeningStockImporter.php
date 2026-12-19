@@ -10,6 +10,7 @@ use App\Models\Product;
 use App\Models\ProductAlias;
 use App\Models\ProductCategory;
 use App\Models\StockAdjustment;
+use App\Models\StockDebt;
 use App\Models\StockMovement;
 use App\Models\StockUnit;
 use App\Models\User;
@@ -24,7 +25,8 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
  *  - the stock opname sheet (SKU | Material Description | QTY | Remark) is the real stock today;
  *  - the Accurate "Inventory Valuation" export adds rows whose Quantity is above 0 (with or
  *    without Bal Value; Chris confirmed both are still in stock), unless the opname already lists
- *    that part. Rows marked "Company Asset" are not stock. It also gives purchase cost
+ *    that part. Rows marked "Company Asset" are not stock. Negative rows (spare/backup/borrowed
+ *    units already used) become "must be replaced" reminders (stock_debts), not stock. The export also gives purchase cost
  *    (Value In / Qty In) for the opname items.
  * Rows are staged for review; confirm() books them as stock units with an approved stock adjustment.
  */
@@ -65,16 +67,14 @@ class OpeningStockImporter
             }
             if (isset($inOpname[$v['base']])) {
                 $reason = 'in_opname';
-            } elseif ($v['qty'] < 0) {
-                $reason = 'negative';
             } elseif (preg_match('/asset/i', (string) $v['remark'])) {
                 $reason = 'asset';
             }
             $this->row($batch, $names['valuation'] ?? 'valuation', [
                 'sku' => $v['sku'], 'base' => $v['base'], 'description' => $v['description'], 'qty' => $v['qty'],
                 'remark' => $v['remark'], 'unit_cost' => $v['qty'] > 0 && $v['bal_value'] > 0 ? round($v['bal_value'] / $v['qty'], 2) : $cost($v['base']),
-                'source' => 'valuation',
-            ], ! $reason && ! ($v['qty'] > 0 && $v['bal_value'] > 0) && $cost($v['base']) === null ? ['No purchase cost found; enter it later on the product.'] : [], $reason);
+                'source' => 'valuation', 'debt' => $v['qty'] < 0,
+            ], ! $reason && $v['qty'] > 0 && ! ($v['qty'] > 0 && $v['bal_value'] > 0) && $cost($v['base']) === null ? ['No purchase cost found; enter it later on the product.'] : [], $reason);
         }
 
         return $batch;
@@ -89,7 +89,7 @@ class OpeningStockImporter
         }
         $batch->rows()->create([
             'file_name' => $file, 'number' => Str::limit($d['sku'], 40, ''), 'supplier_name' => Str::limit($d['description'], 250, ''),
-            'total' => $d['unit_cost'] !== null ? round($d['unit_cost'] * $d['qty'], 2) : null,
+            'total' => $d['unit_cost'] !== null && $d['qty'] > 0 ? round($d['unit_cost'] * $d['qty'], 2) : null,
             'status' => $reason ? 'skipped' : 'pending', 'reason' => $reason, 'warnings' => $warnings, 'data' => $d,
         ]);
     }
@@ -202,6 +202,14 @@ class OpeningStockImporter
             foreach ($rows as $row) {
                 $d = $row->data;
                 $product = $this->product($d, $user);
+                if (! empty($d['debt'])) {
+                    // Negative stock: a spare/backup/borrowed unit was used and must be replaced.
+                    StockDebt::create(['product_id' => $product->id, 'qty' => abs((float) $d['qty']), 'source' => 'import',
+                        'note' => trim('Dari impor stok: quantity '.$d['qty'].' di '.$row->file_name.'. '.($d['remark'] ?? '')), 'created_by' => $user->id]);
+                    $row->update(['status' => 'imported', 'decided_by' => $user->id]);
+
+                    continue;
+                }
                 $qty = (float) $d['qty'];
                 $cost = (float) ($d['unit_cost'] ?? 0);
                 $adj->lines()->create(['product_id' => $product->id, 'system_qty' => 0, 'counted_qty' => $qty, 'unit_cost' => $cost]);

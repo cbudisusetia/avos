@@ -35,6 +35,7 @@
         <td class="num nowrap">{{ $r->total !== null ? idr($r->total) : '-' }}</td>
         <td class="small">{{ ($d['source'] ?? '') === 'opname' ? 'Opname' : 'Inventory' }}</td>
         <td class="small">
+          @if(! empty($d['debt']))<span class="badge red">{{ __('Must be replaced') }}</span><div class="muted">{{ __('Used spare/backup/borrowed unit: goes to the replacement list, not into stock.') }}</div>@endif
           @if(! empty($d['remark']))<div>{{ $d['remark'] }}</div>@endif
           @if($r->reason)<span class="badge amber">{{ $reasons[$r->reason] ?? $r->reason }}</span>@endif
           @foreach($r->warnings ?? [] as $w)<div style="color:var(--amber)">{{ __($w) }}</div>@endforeach

@@ -44,7 +44,9 @@ class StockController extends Controller
         $canCost = $request->user()->canDo('products.cost');
         $value = $canCost ? (float) StockUnit::whereIn('status', ['in_stock', 'reserved', 'demo', 'loaned', 'in_service'])->sum(DB::raw('qty * unit_cost')) : null;
 
-        return view('stock.index', compact('products', 'value', 'canCost'));
+        $debts = \App\Models\StockDebt::open()->with('product')->orderBy('created_at')->get();
+
+        return view('stock.index', compact('products', 'value', 'canCost', 'debts'));
     }
 
     public function show(Request $request, Product $product)

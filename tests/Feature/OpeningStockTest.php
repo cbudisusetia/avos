@@ -5,6 +5,9 @@ namespace Tests\Feature;
 use App\Models\ImportRow;
 use App\Models\Product;
 use App\Models\StockAdjustment;
+use App\Models\StockDebt;
+use App\Services\ReminderService;
+use Illuminate\Support\Carbon;
 use App\Models\StockUnit;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -61,13 +64,14 @@ class OpeningStockTest extends TestCase
         $this->assertSame('pending', $rows['AP2-12']->status); // qty left, balance value 0
         $this->assertSame('pending', $rows['AJ8V4AA']->status); // still in stock (Chris), cost from balance
         $this->assertEquals(1650000, $rows['AJ8V4AA']->data['unit_cost']);
-        $this->assertSame('negative', $rows['875L3AA']->reason);
+        $this->assertSame('pending', $rows['875L3AA']->status);
+        $this->assertTrue($rows['875L3AA']->data['debt']);
         $this->assertSame('in_opname', $rows['8X228AA#ABB']->reason);
 
         $batch = $rows['8X228AA']->batch;
         $this->actingAs($ops)->get(route('imports.show', $batch))->assertOk()->assertSee('Astrogate POD');
         $this->actingAs($ops)->post(route('imports.confirm', $batch), [
-            'rows' => [$rows['8X228AA']->id, $rows['9T9J5AA']->id, $rows['AP2-12']->id], 'date' => '2026-12-18',
+            'rows' => [$rows['8X228AA']->id, $rows['9T9J5AA']->id, $rows['AP2-12']->id, $rows['875L3AA']->id], 'date' => '2026-12-18',
         ])->assertSessionHasNoErrors();
 
         $this->assertEquals(56, StockUnit::where('product_id', $existing->id)->sum('qty'));
@@ -84,5 +88,28 @@ class OpeningStockTest extends TestCase
         $this->assertSame('2026-12-18', $units[0]->received_date->toDateString());
         $this->assertSame(1, StockAdjustment::count());
         $this->assertSame('imported', $rows['AP2-12']->fresh()->status);
+
+        // Negative row: not stock, but a "must be replaced" reminder.
+        $stand = Product::findByPartNo('875L3AA');
+        $this->assertSame(0.0, (float) StockUnit::where('product_id', $stand->id)->sum('qty'));
+        $debt = StockDebt::firstOrFail();
+        $this->assertEquals(1, $debt->qty);
+        $this->assertSame($stand->id, $debt->product_id);
+        $this->actingAs($ops)->get(route('stock.index'))->assertOk()->assertSee('875L3AA');
+
+        // Weekly reminder on Mondays to operations.
+        $items = app(ReminderService::class)->collect(Carbon::parse('2026-12-21'));
+        $this->assertTrue($items->contains(fn ($i) => $i['type'] === 'stock_debt'));
+        $this->assertFalse(app(ReminderService::class)->collect(Carbon::parse('2026-12-22'))->contains(fn ($i) => $i['type'] === 'stock_debt'));
+
+        // Replacement arrives, is given back from stock, debt settled.
+        StockUnit::create(['product_id' => $stand->id, 'qty' => 1, 'status' => 'in_stock', 'unit_cost' => 1766000]);
+        $this->actingAs($ops)->post(route('stock-debts.settle', $debt), ['from_stock' => 1])->assertSessionHasNoErrors();
+        $this->assertSame('settled', $debt->fresh()->status);
+        $this->assertSame(0, StockUnit::where('product_id', $stand->id)->where('status', 'in_stock')->count());
+
+        // Manual entry.
+        $this->actingAs($ops)->post(route('stock-debts.store'), ['part_no' => '8X228AA', 'qty' => 2, 'note' => 'Pinjam dari SPI'])->assertSessionHasNoErrors();
+        $this->assertSame(1, StockDebt::open()->count());
     }
 }

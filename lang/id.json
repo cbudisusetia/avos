@@ -873,5 +873,20 @@
     "Serial numbers are not in the files: units are booked without serial and can be filled in later. Remarks such as \"for Elementa\" are kept as a note on the units.": "Nomor serial tidak ada di file: unit dicatat tanpa serial dan bisa diisi nanti. Remark seperti \"for Elementa\" disimpan sebagai catatan di unit.",
     "No purchase cost found; enter it later on the product.": "Harga beli tidak ditemukan; isi nanti di produk.",
     "This product already has stock in AVOS.": "Produk ini sudah punya stok di AVOS.",
-    "The opname sheet (SKU, description, QTY, remark) is today's real stock. The Accurate inventory valuation file is optional: it adds rows that still have a quantity and are not in the opname, and gives purchase cost.": "File opname (SKU, deskripsi, QTY, remark) adalah stok fisik saat ini. File inventory valuation dari Accurate opsional: menambah baris yang quantity-nya masih ada dan belum ada di opname, serta memberi harga beli."
+    "The opname sheet (SKU, description, QTY, remark) is today's real stock. The Accurate inventory valuation file is optional: it adds rows that still have a quantity and are not in the opname, and gives purchase cost.": "File opname (SKU, deskripsi, QTY, remark) adalah stok fisik saat ini. File inventory valuation dari Accurate opsional: menambah baris yang quantity-nya masih ada dan belum ada di opname, serta memberi harga beli.",
+    "Must be replaced": "Barang harus diganti",
+    "Qty :n": "Qty :n",
+    "Part number not found in the product list.": "Part number tidak ada di daftar produk.",
+    "Added to the replacement list.": "Ditambahkan ke daftar barang harus diganti.",
+    "Not enough free stock to give back :n.": "Stok bebas tidak cukup untuk mengembalikan :n.",
+    "Marked as replaced.": "Ditandai sudah diganti.",
+    "Must be replaced: :n": "Harus diganti: :n",
+    "Used spare/backup/borrowed unit: goes to the replacement list, not into stock.": "Unit spare/backup/pinjaman sudah terpakai: masuk daftar barang harus diganti, bukan ke stok.",
+    "Spare, backup or borrowed units that were used before stock arrived. Give them back or replace them, then mark as replaced.": "Unit spare, backup atau pinjaman yang terpakai sebelum stok datang. Kembalikan atau ganti, lalu tandai sudah diganti.",
+    "Since": "Sejak",
+    "Borrowed from whom / used for what": "Pinjam dari siapa / dipakai untuk apa",
+    "Take from stock": "Ambil dari stok",
+    "Mark this item as replaced?": "Tandai barang ini sudah diganti?",
+    "Replaced": "Sudah diganti",
+    "Nothing to replace.": "Tidak ada barang yang harus diganti."
 }
