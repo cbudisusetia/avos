@@ -63,8 +63,8 @@ class FakturPdfParser
         }
         if (preg_match('/Referensi\s*:\s*([^)\n]+)/i', $t, $m)) {
             $d['reference'] = trim($m[1]);
-            if (preg_match('#(\d{1,3})/INV-AVT/([IVXLC]+)/(\d{4})#i', $m[1], $n)) {
-                $d['invoice_number'] = sprintf('%02d/INV-AVT/%s/%s', $n[1], strtoupper($n[2]), $n[3]);
+            if (preg_match('#(\d{1,3})/(INV|PI)-AVT/([IVXLC]+)/(\d{4})#i', $m[1], $n)) {
+                $d['invoice_number'] = sprintf('%02d/%s-AVT/%s/%s', $n[1], strtoupper($n[2]), strtoupper($n[3]), $n[4]);
             }
         }
         foreach (['buyer_name' => 'Buyer name not found.', 'buyer_npwp' => 'Buyer NPWP not found.', 'date' => 'Faktur date not found.'] as $k => $w) {

@@ -28,6 +28,13 @@ class FakturImporter
         foreach ($files as $path => $name) {
             $hash = hash_file('sha256', $path);
             try {
+                if (preg_match('/\.xlsx?$/i', $name)) {
+                    foreach ($this->listRows($path, $name) as $d) {
+                        $this->addRow($batch, $d + $this->match($d), $name, $hash.':'.$d['faktur_no']);
+                    }
+
+                    continue;
+                }
                 $d = $this->parser->parse($path, $name);
                 $d += $this->match($d);
                 $batch->rows()->create([
@@ -46,10 +53,76 @@ class FakturImporter
         return $batch;
     }
 
+    private function addRow(ImportBatch $batch, array $d, string $name, string $hash): void
+    {
+        $cancelled = ! empty($d['status']) && ! in_array(strtoupper($d['status']), ['APPROVED', 'AMENDED'], true);
+        $batch->rows()->create([
+            'file_name' => $name, 'file_hash' => hash('sha256', $hash), 'number' => $d['faktur_no'], 'date' => $d['date'] ?? null,
+            'supplier_name' => Str::limit($d['buyer_name'] ?? '', 250, '') ?: null, 'total' => $d['dpp'] ?? null,
+            'warnings' => $d['warnings'], 'data' => $d,
+            'status' => $cancelled ? 'skipped' : 'pending', 'reason' => $cancelled ? 'cancelled' : null,
+        ]);
+    }
+
+    /**
+     * Coretax "Faktur Keluaran" Excel export: one faktur per row (NPWP, name, code, number, date, status,
+     * DPP, PPN, Referensi). It has no buyer address; the PDF does.
+     */
+    private function listRows(string $path, string $name): array
+    {
+        $reader = \PhpOffice\PhpSpreadsheet\IOFactory::createReaderForFile($path);
+        $reader->setReadDataOnly(true);
+        $rows = $reader->load($path)->getActiveSheet()->toArray(null, true, false, false);
+        $head = array_map(fn ($h) => Str::lower(trim((string) $h)), array_shift($rows) ?? []);
+        $col = function (string $pattern) use ($head) {
+            foreach ($head as $i => $h) {
+                if (preg_match($pattern, $h)) {
+                    return $i;
+                }
+            }
+
+            return null;
+        };
+        $c = ['npwp' => $col('/^npwp pembeli/'), 'name' => $col('/^nama pembeli/'), 'code' => $col('/^kode transaksi/'), 'no' => $col('/^nomor faktur/'),
+            'date' => $col('/^tanggal faktur/'), 'status' => $col('/^status faktur/'), 'gross' => $col('/^harga jual/'), 'dpp' => $col('/^dpp nilai lain/'),
+            'ppn' => $col('/^ppn$/'), 'ref' => $col('/^referensi/')];
+        if ($c['no'] === null || $c['npwp'] === null) {
+            throw new \RuntimeException('Not a Coretax faktur list (columns "Nomor Faktur Pajak" and "NPWP Pembeli" not found).');
+        }
+        $out = [];
+        foreach ($rows as $r) {
+            $no = preg_replace('/\D/', '', (string) ($r[$c['no']] ?? ''));
+            if (strlen($no) !== 17) {
+                continue;
+            }
+            $npwp = preg_replace('/\D/', '', (string) ($r[$c['npwp']] ?? ''));
+            $date = (string) ($r[$c['date']] ?? '');
+            $d = [
+                'file' => $name, 'warnings' => [], 'source' => 'list',
+                'faktur_no' => $no, 'faktur_code' => substr($no, 0, 2), 'revision' => (int) substr($no, 2, 2),
+                'replacement' => (int) substr($no, 2, 2) > 0, 'series' => substr($no, 0, 2).substr($no, 4),
+                'buyer_name' => trim((string) ($r[$c['name']] ?? '')),
+                'buyer_npwp' => strlen($npwp) >= 15 ? $npwp : null,
+                'date' => preg_match('#^(\d{1,2})/(\d{1,2})/(\d{4})$#', $date, $m) ? sprintf('%04d-%02d-%02d', $m[3], $m[2], $m[1]) : (is_numeric($date) ? \PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject((float) $date)->format('Y-m-d') : null),
+                'status' => $c['status'] !== null ? trim((string) $r[$c['status']]) : null,
+                'gross' => $c['gross'] !== null ? (float) $r[$c['gross']] : null,
+                'dpp' => $c['dpp'] !== null ? (float) $r[$c['dpp']] : null,
+                'ppn' => $c['ppn'] !== null ? (float) $r[$c['ppn']] : null,
+                'reference' => $c['ref'] !== null ? trim((string) $r[$c['ref']]) : null,
+            ];
+            if (preg_match('#(\d{1,3})/(INV|PI)-AVT/([IVXLC]+)/(\d{4})#i', (string) $d['reference'], $n)) {
+                $d['invoice_number'] = sprintf('%02d/%s-AVT/%s/%s', $n[1], strtoupper($n[2]), strtoupper($n[3]), $n[4]);
+            }
+            $out[] = $d;
+        }
+
+        return $out;
+    }
+
     /** Which invoice and customer a faktur belongs to, and what would change on the customer. */
     private function match(array $d): array
     {
-        $inv = ! empty($d['invoice_number']) ? Invoice::where('type', 'invoice')->where('number', $d['invoice_number'])->first() : null;
+        $inv = ! empty($d['invoice_number']) ? Invoice::where('type', str_contains($d['invoice_number'], '/PI-') ? 'proforma' : 'invoice')->where('number', $d['invoice_number'])->first() : null;
         $customer = $inv?->customer ?? (! empty($d['buyer_name']) ? $this->findCustomer($d['buyer_name']) : null);
         $warnings = [];
         if ($inv && $inv->faktur_no && $inv->faktur_no !== $d['faktur_no'] && substr(preg_replace('/\D/', '', $inv->faktur_no), 4) !== substr($d['faktur_no'] ?? '', 4)) {
@@ -73,7 +146,8 @@ class FakturImporter
             $seen[$row->file_hash] = true;
         }
         foreach ($batch->rows()->where('status', 'pending')->get()->groupBy(fn ($r) => $r->data['series'] ?? $r->id) as $group) {
-            $keep = $group->sortByDesc(fn ($r) => $r->data['revision'] ?? 0)->first();
+            // Highest revision; a PDF beats the Excel list because it also has the buyer address.
+            $keep = $group->sortByDesc(fn ($r) => sprintf('%02d-%d', $r->data['revision'] ?? 0, ($r->data['source'] ?? 'pdf') === 'pdf' ? 1 : 0))->first();
             foreach ($group as $r) {
                 if ($r->id !== $keep->id) {
                     $r->update(['status' => 'skipped', 'reason' => 'superseded']);
@@ -99,10 +173,14 @@ class FakturImporter
             $customer->update(array_filter([
                 'npwp' => $d['buyer_npwp'] ?? null,
                 'nik' => $d['buyer_nik'] ?? null,
-                'id_tku' => $d['buyer_nitku'] ?? null,
+                // The list export has no NITKU: head office = NPWP + 000000, unless one is known already.
+                'id_tku' => $d['buyer_nitku'] ?? ($customer->id_tku ? null : (strlen($d['buyer_npwp'] ?? '') === 16 ? $d['buyer_npwp'].'000000' : null)),
                 'tax_address' => $d['buyer_address'] ?? null,
                 'email' => $customer->email ?: ($d['buyer_email'] ?? null),
             ]));
+            if (($d['faktur_code'] ?? '') === '03' && ! $customer->is_wapu) {
+                $customer->update(['is_wapu' => true]); // code 03 = buyer collects the PPN itself (WAPU)
+            }
             AuditLog::record('customer_tax_identity', $customer, $before, $customer->only(['npwp', 'nik', 'id_tku', 'tax_address']), 'From Coretax faktur '.$d['faktur_no']);
 
             if ($d['invoice_id'] && ($inv = Invoice::find($d['invoice_id']))) {
