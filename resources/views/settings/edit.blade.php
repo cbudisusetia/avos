@@ -27,7 +27,7 @@ $labels = [
   @foreach($groups as $title => $keys)
     <div class="card"><div class="card-head"><h2>{{ $title }}</h2></div><div class="card-body form-grid">
       @foreach($keys as $key)
-        <x-field :name="$key" :label="$labels[$key]" :value="$values[$key]" :type="in_array($key, ['company_npwp', 'company_address', 'bank_name', 'bank_branch', 'bank_account_no', 'bank_account_name', 'bank_swift', 'whatsapp_template_digest']) ? 'text' : 'number'" step="any"/>
+        <x-field :name="$key" :label="$labels[$key]" :value="$values[$key]" :type="$key === 'company_address' ? 'textarea' : (in_array($key, ['company_npwp', 'bank_name', 'bank_branch', 'bank_account_no', 'bank_account_name', 'bank_swift', 'whatsapp_template_digest']) ? 'text' : 'number')" step="any"/>
       @endforeach
     </div></div>
   @endforeach
