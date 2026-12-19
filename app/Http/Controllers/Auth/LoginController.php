@@ -43,6 +43,19 @@ class LoginController extends Controller
             throw ValidationException::withMessages(['username' => __('Username or password is incorrect.')]);
         }
 
+        if ($user->hasTwoFactor()) {
+            // Password is right; the session is only signed in after the authenticator code.
+            $request->session()->regenerate();
+            $request->session()->put('login.2fa', ['id' => $user->id, 'expires' => now()->addMinutes(5)->timestamp]);
+
+            return redirect()->route('two-factor.challenge');
+        }
+
+        return $this->complete($request, $user);
+    }
+
+    public function complete(Request $request, User $user, ?string $via = null)
+    {
         $user->forceFill([
             'failed_logins' => 0,
             'locked_until' => null,
@@ -52,7 +65,7 @@ class LoginController extends Controller
 
         Auth::login($user, false);
         $request->session()->regenerate();
-        AuditLog::record('login', $user, null, null, null, $user->id);
+        AuditLog::record('login', $user, null, $via ? ['via' => $via] : null, null, $user->id);
 
         return redirect()->intended(route('dashboard'));
     }
@@ -67,7 +80,7 @@ class LoginController extends Controller
         return redirect()->route('login');
     }
 
-    private function registerFailure(User $user): void
+    public function registerFailure(User $user): void
     {
         $attempts = $user->failed_logins + 1;
         $max = (int) Setting::get('lockout_attempts', 10);

@@ -21,6 +21,7 @@ use App\Http\Controllers\StockController;
 use App\Http\Controllers\StockDebtController;
 use App\Http\Controllers\SupplierInvoiceController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\TwoFactorController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\BrandController;
@@ -39,6 +40,8 @@ Route::get('locale/{locale}', LocaleController::class)->name('locale');
 Route::middleware('guest')->group(function () {
     Route::get('login', [LoginController::class, 'show'])->name('login');
     Route::post('login', [LoginController::class, 'login'])->middleware('throttle:login');
+    Route::get('two-factor', [TwoFactorController::class, 'challenge'])->name('two-factor.challenge');
+    Route::post('two-factor', [TwoFactorController::class, 'verify'])->middleware('throttle:login')->name('two-factor.verify');
     Route::get('forgot-password', [ResetPasswordController::class, 'request'])->name('password.request');
     Route::post('forgot-password', [ResetPasswordController::class, 'email'])->middleware('throttle:password-email')->name('password.email');
     Route::get('reset-password/{token}', [ResetPasswordController::class, 'show'])->name('password.reset');
@@ -47,6 +50,10 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::post('logout', [LoginController::class, 'logout'])->name('logout');
+    Route::get('security', [TwoFactorController::class, 'show'])->name('security');
+    Route::post('security/enable', [TwoFactorController::class, 'enable'])->middleware('throttle:login')->name('security.enable');
+    Route::post('security/disable', [TwoFactorController::class, 'disable'])->middleware('throttle:login')->name('security.disable');
+    Route::post('security/recovery-codes', [TwoFactorController::class, 'regenerate'])->name('security.recovery');
     Route::get('password', [PasswordController::class, 'edit'])->name('password.change');
     Route::put('password', [PasswordController::class, 'update'])->name('password.change.update');
 
@@ -231,6 +238,7 @@ Route::middleware('auth')->group(function () {
         Route::get('users/{user}/edit', [UserController::class, 'edit'])->name('users.edit');
         Route::put('users/{user}', [UserController::class, 'update'])->name('users.update');
         Route::post('users/{user}/reset-password', [UserController::class, 'resetPassword'])->name('users.reset-password');
+        Route::post('users/{user}/reset-two-factor', [TwoFactorController::class, 'reset'])->name('users.reset-2fa');
         Route::post('users/{user}/unlock', [UserController::class, 'unlock'])->name('users.unlock');
     });
     Route::middleware('can:warehouses.manage')->group(function () {

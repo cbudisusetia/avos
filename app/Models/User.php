@@ -29,6 +29,8 @@ class User extends Authenticatable
             'locked_until' => 'datetime',
             'last_login_at' => 'datetime',
             'two_factor_confirmed_at' => 'datetime',
+            'two_factor_secret' => 'encrypted',
+            'two_factor_recovery_codes' => 'encrypted:array',
         ];
     }
 
@@ -46,6 +48,17 @@ class User extends Authenticatable
     public function hasRole(string ...$codes): bool
     {
         return array_intersect($codes, $this->roleCodes()) !== [];
+    }
+
+    public function hasTwoFactor(): bool
+    {
+        return $this->two_factor_confirmed_at !== null && $this->two_factor_secret;
+    }
+
+    /** Superusers must use an authenticator app (config avos.require_2fa_superuser). */
+    public function mustSetUpTwoFactor(): bool
+    {
+        return config('avos.require_2fa_superuser') && $this->isSuperuser() && ! $this->hasTwoFactor();
     }
 
     public function isSuperuser(): bool

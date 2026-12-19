@@ -91,6 +91,7 @@
         <a href="{{ route('locale', 'id') }}" class="{{ app()->getLocale() === 'id' ? 'on' : '' }}">ID</a>
         <a href="{{ route('locale', 'en') }}" class="{{ app()->getLocale() === 'en' ? 'on' : '' }}">EN</a>
       </div>
+      <a class="btn small" href="{{ route('security') }}">{{ __('Security') }}@if(auth()->user()->hasTwoFactor()) <span class="badge green" style="margin-left:4px">2FA</span>@endif</a>
       <a class="btn small" href="{{ route('password.change') }}">{{ __('Change password') }}</a>
       <form method="POST" action="{{ route('logout') }}" class="inline">@csrf<button class="btn small" type="submit">{{ __('Sign out') }}</button></form>
     </header>

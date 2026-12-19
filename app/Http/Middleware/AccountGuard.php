@@ -31,6 +31,10 @@ class AccountGuard
             return redirect()->route('password.change');
         }
 
+        if ($user->mustSetUpTwoFactor() && ! $request->routeIs('security', 'security.*', 'logout', 'locale', 'password.change', 'password.change.update')) {
+            return redirect()->route('security')->with('status', __('Superusers must turn on two-step sign-in first.'));
+        }
+
         return $next($request);
     }
 }

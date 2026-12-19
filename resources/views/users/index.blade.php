@@ -21,10 +21,14 @@
           @elseif($user->isLocked())<span class="badge red">{{ __('Locked') }}</span>
           @elseif($user->must_change_password)<span class="badge amber">{{ __('Temp. password') }}</span>
           @else<span class="badge green">{{ __('Active') }}</span>@endif
+          @if($user->hasTwoFactor())<span class="badge blue">2FA</span>@elseif($user->isSuperuser() && config('avos.require_2fa_superuser'))<span class="badge amber">{{ __('2FA not set up') }}</span>@endif
         </td>
         <td class="right nowrap">
           @if($user->isLocked())
             <form method="POST" action="{{ route('users.unlock', $user) }}" class="inline">@csrf<button class="btn small">{{ __('Unlock') }}</button></form>
+          @endif
+          @if($user->hasTwoFactor() && auth()->user()->isSuperuser() && auth()->id() !== $user->id)
+            <form method="POST" action="{{ route('users.reset-2fa', $user) }}" class="inline">@csrf<button class="btn small" data-confirm="{{ __('Reset two-step sign-in for :name? Only do this if they lost their phone and recovery codes.', ['name' => $user->name]) }}">{{ __('Reset 2FA') }}</button></form>
           @endif
           <form method="POST" action="{{ route('users.reset-password', $user) }}" class="inline">@csrf<button class="btn small" data-confirm="{{ __('Give :name a new temporary password? Their current sessions end.', ['name' => $user->name]) }}">{{ __('Reset password') }}</button></form>
           <a class="btn small" href="{{ route('users.edit', $user) }}">{{ __('Edit') }}</a>

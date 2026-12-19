@@ -6,6 +6,9 @@
 */
 
 return [
+    // Superusers must turn on two-step sign-in (authenticator app) before using AVOS.
+    'require_2fa_superuser' => env('AVOS_REQUIRE_2FA_SUPERUSER', true),
+
     'company' => [
         'name' => 'PT Avion Visi Teknologi',
         'short' => 'Avitek',
