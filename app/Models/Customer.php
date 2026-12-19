@@ -26,7 +26,8 @@ class Customer extends Model
     /** Snapshot of the bill-to used on documents, so later edits never change old documents. */
     public function billToSnapshot(): array
     {
-        return $this->only(['name', 'npwp', 'nik', 'id_tku', 'tax_address', 'email', 'phone']);
+        return $this->only(['name', 'npwp', 'nik', 'id_tku', 'tax_address', 'email', 'phone'])
+            + ['address' => $this->billing_address ?: $this->tax_address];
     }
 
     public function overdueInvoices()

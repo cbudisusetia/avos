@@ -1037,5 +1037,9 @@
     "Buyer name not found.": "Nama pembeli tidak ditemukan.",
     "Buyer NPWP not found.": "NPWP pembeli tidak ditemukan.",
     "Faktur date not found.": "Tanggal faktur tidak ditemukan.",
-    "Not a Coretax Faktur Pajak PDF.": "Bukan PDF Faktur Pajak dari Coretax."
+    "Not a Coretax Faktur Pajak PDF.": "Bukan PDF Faktur Pajak dari Coretax.",
+    "Bill-to address": "Alamat bill to",
+    "NPWP address (DJP)": "Alamat NPWP (DJP)",
+    "Printed on PI, invoice and DO. Delivery addresses are kept per site.": "Dicetak di PI, invoice dan DO. Alamat pengiriman disimpan per site.",
+    "Reference only, filled from the faktur pajak. Coretax uses the address DJP holds for the NPWP.": "Hanya referensi, diisi dari faktur pajak. Coretax memakai alamat yang tercatat di DJP untuk NPWP tersebut."
 }

@@ -9,7 +9,8 @@
   <div class="card"><div class="card-head"><h2>{{ __('Bill-to') }}</h2></div><div class="card-body"><dl class="props">
     <dt>{{ __('NPWP') }}</dt><dd class="mono">{{ $customer->npwp ?? '-' }}</dd>
     <dt>{{ __('ID TKU') }}</dt><dd class="mono">{{ $customer->id_tku ?? '-' }}</dd>
-    <dt>{{ __('Tax address') }}</dt><dd>{!! nl2br(e($customer->tax_address ?? '-')) !!}</dd>
+    <dt>{{ __('Bill-to address') }}</dt><dd>{!! nl2br(e($customer->billing_address ?: '-')) !!}</dd>
+    <dt>{{ __('NPWP address (DJP)') }}</dt><dd class="muted">{!! nl2br(e($customer->tax_address ?: '-')) !!}</dd>
     <dt>{{ __('Payment term') }}</dt><dd>{{ $customer->payment_term_days ? __('Net :d days', ['d' => $customer->payment_term_days]) : __('Cash / DP') }}</dd>
     <dt>{{ __('Account manager') }}</dt><dd>{{ $customer->sales?->name ?? '-' }}</dd>
     <dt>{{ __('Tax flags') }}</dt><dd>

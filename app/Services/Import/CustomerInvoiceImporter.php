@@ -251,7 +251,7 @@ class CustomerInvoiceImporter
         $contact = (string) $d['bill_contact'];
 
         return $this->findOrCreateCustomer($name, [
-            'tax_address' => implode("\n", array_slice($d['bill_to'], 1)) ?: null,
+            'billing_address' => implode("\n", array_slice($d['bill_to'], 1)) ?: null,
             'email' => str_contains($contact, '@') ? Str::limit($contact, 250, '') : null,
             'phone' => $contact !== '' && ! str_contains($contact, '@') ? Str::limit($contact, 50, '') : null,
             'payment_term_days' => $this->termDays($d['payment_terms']),

@@ -26,7 +26,7 @@ class FakturImportTest extends TestCase
     {
         $this->seedBase();
         $ops = $this->userWithRoles(['operations']);
-        $c = Customer::create(['code' => 'CMS', 'name' => 'PT. Contoh Maju Sentosa']);
+        $c = Customer::create(['code' => 'CMS', 'name' => 'PT. Contoh Maju Sentosa', 'billing_address' => 'Gedung Kantor Lt. 5, Jakarta']);
         $inv = Invoice::create(['type' => 'invoice', 'number' => '21/INV-AVT/VI/2026', 'customer_id' => $c->id, 'date' => '2026-06-30', 'due_date' => '2026-06-30', 'status' => 'paid', 'total' => 1]);
 
         $parser = $this->createMock(FakturPdfParser::class);
@@ -60,6 +60,8 @@ class FakturImportTest extends TestCase
         $this->assertSame('0123456789012000000000', $c->id_tku);
         $this->assertStringStartsWith('JL CONTOH NO 1, RT 000, RW 000, ANCOL, PADEMANGAN', $c->tax_address);
         $this->assertSame('PT. Contoh Maju Sentosa', $c->name); // name kept
+        $this->assertSame('Gedung Kantor Lt. 5, Jakarta', $c->billing_address); // bill-to untouched by the DJP address
+        $this->assertSame('Gedung Kantor Lt. 5, Jakarta', $c->billToSnapshot()['address']);
         $inv->refresh();
         $this->assertSame('04012600243937066', $inv->faktur_no);
         $this->assertSame('2026-07-01', $inv->faktur_date->toDateString());

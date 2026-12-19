@@ -29,7 +29,7 @@
 
 <div class="grid grid-2">
   <div class="card"><div class="card-head"><h2>{{ __('Deliver to') }}</h2></div><div class="card-body">
-    @if($do->deliver_to)<strong>{{ $do->deliver_to['name'] ?? '' }}</strong><div>{!! nl2br(e($do->deliver_to['address'] ?? '')) !!}</div><div class="muted small">{{ $do->deliver_to['pic'] ?? '' }} {{ $do->deliver_to['phone'] ?? '' }}</div>@else<span class="muted">{{ $do->sold_to['tax_address'] ?? '-' }}</span>@endif
+    @if($do->deliver_to)<strong>{{ $do->deliver_to['name'] ?? '' }}</strong><div>{!! nl2br(e($do->deliver_to['address'] ?? '')) !!}</div><div class="muted small">{{ $do->deliver_to['pic'] ?? '' }} {{ $do->deliver_to['phone'] ?? '' }}</div>@else<span class="muted">{{ $do->sold_to['address'] ?? $do->sold_to['tax_address'] ?? '-' }}</span>@endif
     <div class="muted small" style="margin-top:8px">{{ __('Method') }}: {{ $do->method }} {{ $do->courier_ref }}</div>
   </div></div>
   <div class="card"><div class="card-head"><h2>{{ __('Signed DO') }}</h2></div><div class="card-body stack">

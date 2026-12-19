@@ -77,6 +77,7 @@ class CustomerController extends Controller
             'nik' => ['nullable', 'string', 'max:30'],
             'id_tku' => ['nullable', 'string', 'max:30'],
             'tax_address' => ['nullable', 'string', 'max:1000'],
+            'billing_address' => ['nullable', 'string', 'max:1000'],
             'email' => ['nullable', 'email', 'max:255'],
             'phone' => ['nullable', 'string', 'max:50'],
             'payment_term_days' => ['required', 'integer', 'min:0', 'max:365'],

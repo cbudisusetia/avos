@@ -7,7 +7,7 @@
 <div class="sheet">
   @include('partials.print-head', ['title' => $inv->isProforma() ? 'PROFORMA INVOICE' : 'INVOICE', 'number' => $inv->number, 'date' => $inv->date])
   <div class="meta">
-    <div class="box"><h4>Bill to</h4><strong>{{ $inv->bill_to['name'] ?? $inv->customer->name }}</strong><div>{!! nl2br(e($inv->bill_to['tax_address'] ?? '')) !!}</div>@if(! empty($inv->bill_to['npwp']))<div>NPWP: {{ $inv->bill_to['npwp'] }}</div>@endif</div>
+    <div class="box"><h4>Bill to</h4><strong>{{ $inv->bill_to['name'] ?? $inv->customer->name }}</strong><div>{!! nl2br(e($inv->bill_to['address'] ?? $inv->bill_to['tax_address'] ?? '')) !!}</div>@if(! empty($inv->bill_to['npwp']))<div>NPWP: {{ $inv->bill_to['npwp'] }}</div>@endif</div>
     <div class="box"><h4>Reference</h4><div>Customer PO: <strong>{{ $inv->salesOrder?->customer_po_no }}</strong></div>@if($inv->project)<div>Project: {{ $inv->project->code }}</div>@endif @if($inv->deliveryOrder)<div>DO: {{ $inv->deliveryOrder->number }}</div>@endif<div>Due date: <strong>{{ $inv->due_date->format('d F Y') }}</strong></div></div>
   </div>
   <table>

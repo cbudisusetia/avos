@@ -7,7 +7,7 @@
 <div class="sheet">
   @include('partials.print-head', ['title' => 'QUOTATION', 'number' => $q->displayNumber(), 'date' => $q->date])
   <div class="meta">
-    <div class="box"><h4>To</h4><strong>{{ $q->customer->name }}</strong>@if($q->attention)<div>Attn. {{ $q->attention }}</div>@endif<div>{!! nl2br(e($q->site?->address ?? $q->customer->tax_address)) !!}</div></div>
+    <div class="box"><h4>To</h4><strong>{{ $q->customer->name }}</strong>@if($q->attention)<div>Attn. {{ $q->attention }}</div>@endif<div>{!! nl2br(e($q->site?->address ?? ($q->customer->billing_address ?: $q->customer->tax_address))) !!}</div></div>
     <div class="box"><h4>Reference</h4>@if($q->subject)<div><strong>{{ $q->subject }}</strong></div>@endif<div>Valid until: {{ $q->valid_until?->format('d F Y') ?? '-' }}</div><div>Sales: {{ $q->sales?->name }} {{ $q->sales?->email }}</div></div>
   </div>
   <table>

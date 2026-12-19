@@ -7,8 +7,8 @@
 <div class="sheet">
   @include('partials.print-head', ['title' => 'DELIVERY ORDER', 'number' => $do->number, 'date' => $do->date])
   <div class="meta">
-    <div class="box"><h4>Sold to</h4><strong>{{ $do->sold_to['name'] ?? $do->customer->name }}</strong><div>{!! nl2br(e($do->sold_to['tax_address'] ?? '')) !!}</div></div>
-    <div class="box"><h4>Deliver to</h4>@if($do->deliver_to)<strong>{{ $do->deliver_to['name'] ?? '' }}</strong><div>{!! nl2br(e($do->deliver_to['address'] ?? '')) !!}</div><div>{{ $do->deliver_to['pic'] ?? '' }} {{ $do->deliver_to['phone'] ?? '' }}</div>@else<div>{!! nl2br(e($do->sold_to['tax_address'] ?? '')) !!}</div>@endif
+    <div class="box"><h4>Sold to</h4><strong>{{ $do->sold_to['name'] ?? $do->customer->name }}</strong><div>{!! nl2br(e($do->sold_to['address'] ?? $do->sold_to['tax_address'] ?? '')) !!}</div></div>
+    <div class="box"><h4>Deliver to</h4>@if($do->deliver_to)<strong>{{ $do->deliver_to['name'] ?? '' }}</strong><div>{!! nl2br(e($do->deliver_to['address'] ?? '')) !!}</div><div>{{ $do->deliver_to['pic'] ?? '' }} {{ $do->deliver_to['phone'] ?? '' }}</div>@else<div>{!! nl2br(e($do->sold_to['address'] ?? $do->sold_to['tax_address'] ?? '')) !!}</div>@endif
       <div style="margin-top:6px">Customer PO: <strong>{{ $do->salesOrder?->customer_po_no }}</strong>@if($do->project) · {{ $do->project->code }}@endif</div></div>
   </div>
   <table>
