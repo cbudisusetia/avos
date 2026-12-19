@@ -22,8 +22,9 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
 /**
  * Opening stock from two Excel files (Chris, 2026-12-19):
  *  - the stock opname sheet (SKU | Material Description | QTY | Remark) is the real stock today;
- *  - the Accurate "Inventory Valuation" export adds rows whose Quantity is not 0 and whose
- *    Bal Value is 0, unless the opname already lists that part. It also gives purchase cost
+ *  - the Accurate "Inventory Valuation" export adds rows whose Quantity is above 0 (with or
+ *    without Bal Value; Chris confirmed both are still in stock), unless the opname already lists
+ *    that part. Rows marked "Company Asset" are not stock. It also gives purchase cost
  *    (Value In / Qty In) for the opname items.
  * Rows are staged for review; confirm() books them as stock units with an approved stock adjustment.
  */
@@ -66,8 +67,6 @@ class OpeningStockImporter
                 $reason = 'in_opname';
             } elseif ($v['qty'] < 0) {
                 $reason = 'negative';
-            } elseif (abs($v['bal_value']) > 0.004) {
-                $reason = 'has_value';
             } elseif (preg_match('/asset/i', (string) $v['remark'])) {
                 $reason = 'asset';
             }

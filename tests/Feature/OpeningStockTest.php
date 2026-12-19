@@ -59,7 +59,8 @@ class OpeningStockTest extends TestCase
         $this->assertEquals(409350.65, $rows['8X228AA']->data['unit_cost']); // 31.52 jt / 77
         $this->assertEquals(round(515136057 / 228, 2), $rows['9T9J5AA']->data['unit_cost']); // #AC3 matched to base part
         $this->assertSame('pending', $rows['AP2-12']->status); // qty left, balance value 0
-        $this->assertSame('has_value', $rows['AJ8V4AA']->reason);
+        $this->assertSame('pending', $rows['AJ8V4AA']->status); // still in stock (Chris), cost from balance
+        $this->assertEquals(1650000, $rows['AJ8V4AA']->data['unit_cost']);
         $this->assertSame('negative', $rows['875L3AA']->reason);
         $this->assertSame('in_opname', $rows['8X228AA#ABB']->reason);
 

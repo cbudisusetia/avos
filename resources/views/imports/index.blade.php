@@ -27,7 +27,7 @@
 </div>
 <div class="card"><div class="card-body">
   <h3 style="margin-top:0">{{ __('Opening stock (stock opname)') }}</h3>
-  <p class="muted small">{{ __('The opname sheet (SKU, description, QTY, remark) is today\'s real stock. The Accurate inventory valuation file is optional: it adds rows with a quantity and zero balance value that are not in the opname, and gives purchase cost.') }}</p>
+  <p class="muted small">{{ __('The opname sheet (SKU, description, QTY, remark) is today\'s real stock. The Accurate inventory valuation file is optional: it adds rows that still have a quantity and are not in the opname, and gives purchase cost.') }}</p>
   <form method="POST" action="{{ route('imports.stock') }}" enctype="multipart/form-data" class="grid grid-2" style="align-items:end">@csrf
     <div class="field"><label for="opname">{{ __('Stock opname file') }}</label><input type="file" id="opname" name="opname" accept=".xlsx,.xls" required>@error('opname')<div class="error">{{ $message }}</div>@enderror</div>
     <div class="field"><label for="valuation">{{ __('Inventory valuation file (optional)') }}</label><input type="file" id="valuation" name="valuation" accept=".xlsx,.xls">@error('valuation')<div class="error">{{ $message }}</div>@enderror</div>
