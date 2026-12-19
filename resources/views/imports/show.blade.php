@@ -58,6 +58,9 @@
         <td class="nowrap">
           @if(in_array($r->status, ['pending']))
             <form method="POST" action="{{ route('imports.skip', $r) }}">@csrf<button class="btn small">{{ __('Skip') }}</button></form>
+            @if($batch->kind === 'supplier_po' && $r->number && in_array($r->number, $taken ?? [], true))
+              <form method="POST" action="{{ route('imports.renumber', $r) }}" style="margin-top:6px">@csrf<button class="btn small" title="{{ __('The PO number was used twice by mistake: keep this PO too, with a -B suffix.') }}">{{ __('Keep as -B') }}</button></form>
+            @endif
           @elseif($r->status === 'skipped' && ! in_array($r->reason, ['exists', 'proforma']))
             <form method="POST" action="{{ route('imports.restore', $r) }}">@csrf<button class="btn small">{{ __('Move to check') }}</button></form>
           @endif

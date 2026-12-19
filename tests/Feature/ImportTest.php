@@ -198,4 +198,21 @@ class ImportTest extends TestCase
         $this->actingAs($ops)->delete(route('imports.destroy', $used))->assertStatus(422);
         $this->assertDatabaseHas('import_batches', ['id' => $used->id]);
     }
+
+    public function test_po_number_used_twice_can_be_kept_with_suffix(): void
+    {
+        $ops = $this->userWithRoles(['operations']);
+        $sup = Supplier::create(['name' => 'PT Lain', 'code' => 'LAIN']);
+        PurchaseOrder::create(['number' => '08/PO-AVT/II/2026', 'supplier_id' => $sup->id, 'date' => '2026-02-13', 'status' => 'received', 'warehouse_id' => \App\Models\Warehouse::first()->id]);
+        $batch = \App\Models\ImportBatch::create(['kind' => 'supplier_po', 'source' => 't', 'created_by' => $ops->id]);
+        $row = $batch->rows()->create(['file_name' => 'SPI.xlsx', 'file_hash' => 'h', 'number' => '08/PO-AVT/II/2026',
+            'warnings' => ['Another file has the same PO number for a different supplier.'], 'data' => ['lines' => []]]);
+
+        $this->actingAs($ops)->get(route('imports.show', $batch))->assertOk()->assertSee(__('Keep as -B'));
+        $this->actingAs($ops)->post(route('imports.renumber', $row))->assertSessionHasNoErrors();
+        $row->refresh();
+        $this->assertSame('08/PO-AVT/II/2026-B', $row->number);
+        $this->assertSame([], $row->warnings);
+        $this->assertSame('08/PO-AVT/II/2026', $row->data['original_number']);
+    }
 }

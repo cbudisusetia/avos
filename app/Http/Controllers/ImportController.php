@@ -144,7 +144,10 @@ class ImportController extends Controller
             ->when($tab === 'skipped', fn ($q) => $q->whereIn('status', ['skipped', 'error']), fn ($q) => $q->where('status', $tab))
             ->when($batch->kind === 'opening_stock', fn ($q) => $q->orderBy('id'), fn ($q) => $q->orderBy('date')->orderBy('number'))->get();
 
-        return view(match ($batch->kind) { 'opening_stock' => 'imports.stock', 'customer_po' => 'imports.po-copies', default => 'imports.show' }, compact('batch', 'rows', 'tab', 'counts'));
+        $taken = $batch->kind === 'supplier_po' && $tab === 'pending'
+            ? \App\Models\PurchaseOrder::whereIn('number', $rows->pluck('number')->filter())->pluck('number')->all() : [];
+
+        return view(match ($batch->kind) { 'opening_stock' => 'imports.stock', 'customer_po' => 'imports.po-copies', default => 'imports.show' }, compact('batch', 'rows', 'tab', 'counts', 'taken'));
     }
 
     public function row(ImportRow $row)
@@ -242,6 +245,16 @@ class ImportController extends Controller
         ($row->batch->kind === 'customer_po' ? app(CustomerPoFileImporter::class) : $this->importer)->skip($row, $request->user());
 
         return back();
+    }
+
+    /** PO number used twice by mistake: keep this file under a -B/-C suffix. */
+    public function renumber(ImportRow $row)
+    {
+        abort_unless($row->batch->kind === 'supplier_po', 404);
+        $number = $this->importer->renumber($row);
+        \App\Models\AuditLog::record('import_renumbered', $row, null, ['number' => $number], 'PO number used twice; file kept as '.$number);
+
+        return back()->with('status', __('File will be imported as :no. Tick it and import.', ['no' => $number]));
     }
 
     public function restore(ImportRow $row)
