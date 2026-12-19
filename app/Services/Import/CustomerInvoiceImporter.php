@@ -22,6 +22,13 @@ use Illuminate\Validation\ValidationException;
  */
 class CustomerInvoiceImporter
 {
+    use RenumbersDuplicates;
+
+    protected function numberTaken(string $number): bool
+    {
+        return Invoice::where('type', 'invoice')->where('number', $number)->exists();
+    }
+
     use Concerns\MatchesCustomers;
 
     /** Invoice numbers listed under Data import as not paid yet (normalised: 2-digit number, upper case). */

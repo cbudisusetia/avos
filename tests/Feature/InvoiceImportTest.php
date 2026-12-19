@@ -156,4 +156,17 @@ class InvoiceImportTest extends TestCase
         $this->actingAs($ops)->get(route('invoices.print', $final))->assertOk();
         $this->actingAs($ops)->get(route('invoices.index'))->assertOk();
     }
+
+    public function test_invoice_number_used_twice_can_be_kept_with_suffix(): void
+    {
+        $ops = $this->userWithRoles(['operations']);
+        $c = \App\Models\Customer::create(['code' => 'X1', 'name' => 'PT Lama']);
+        \App\Models\Invoice::create(['type' => 'invoice', 'number' => '08/INV-AVT/XI/2026', 'customer_id' => $c->id, 'date' => '2026-11-05', 'due_date' => '2026-11-19', 'status' => 'paid']);
+        $batch = \App\Models\ImportBatch::create(['kind' => 'customer_invoice', 'source' => 't', 'created_by' => $ops->id]);
+        $row = $batch->rows()->create(['file_name' => 'FWD INV-08.xlsx', 'file_hash' => 'h', 'number' => '08/INV-AVT/XI/2026', 'data' => ['number' => '08/INV-AVT/XI/2026', 'lines' => []]]);
+
+        $this->actingAs($ops)->get(route('imports.show', $batch))->assertOk()->assertSee(__('Keep as -B'));
+        $this->actingAs($ops)->post(route('imports.renumber', $row))->assertSessionHasNoErrors();
+        $this->assertSame('08/INV-AVT/XI/2026-B', $row->fresh()->number);
+    }
 }

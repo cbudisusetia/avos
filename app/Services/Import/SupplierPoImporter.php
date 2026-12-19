@@ -32,6 +32,8 @@ use Illuminate\Validation\ValidationException;
  */
 class SupplierPoImporter
 {
+    use RenumbersDuplicates;
+
     public function __construct(private SupplierPoParser $parser) {}
 
     /** @param array<string,string> $files path => original file name */
@@ -190,27 +192,9 @@ class SupplierPoImporter
     }
 
     /** "4/PO-AVT/XII/2026" and "04/PO-AVT/XII/2026" are the same PO: store with 2-digit padding. */
-    /**
-     * The PO number was used twice by mistake (another supplier already has it in AVOS):
-     * give this file the next free suffix (-B, -C, ...) so both POs are kept.
-     */
-    public function renumber(ImportRow $row): string
+    protected function numberTaken(string $number): bool
     {
-        if ($row->status !== 'pending' || ! $row->number || ! PurchaseOrder::where('number', $row->number)->exists()) {
-            throw ValidationException::withMessages(['row' => __('This PO number is free; no suffix needed.')]);
-        }
-        $base = preg_replace('/-[B-Z]$/', '', $row->number);
-        foreach (range('B', 'Z') as $letter) {
-            $candidate = $base.'-'.$letter;
-            if (! PurchaseOrder::where('number', $candidate)->exists() && ! ImportRow::where('number', $candidate)->whereKeyNot($row->id)->whereIn('status', ['pending', 'imported'])->exists()) {
-                $warnings = array_values(array_filter($row->warnings ?? [], fn ($w) => $w !== 'Another file has the same PO number for a different supplier.'));
-                $row->update(['number' => $candidate, 'warnings' => $warnings,
-                    'data' => array_merge($row->data, ['original_number' => $row->number])]);
-
-                return $candidate;
-            }
-        }
-        throw ValidationException::withMessages(['row' => __('No free suffix left for this PO number.')]);
+        return PurchaseOrder::where('number', $number)->exists();
     }
 
     public function normaliseNumber(string $number): string

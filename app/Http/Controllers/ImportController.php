@@ -144,8 +144,12 @@ class ImportController extends Controller
             ->when($tab === 'skipped', fn ($q) => $q->whereIn('status', ['skipped', 'error']), fn ($q) => $q->where('status', $tab))
             ->when($batch->kind === 'opening_stock', fn ($q) => $q->orderBy('id'), fn ($q) => $q->orderBy('date')->orderBy('number'))->get();
 
-        $taken = $batch->kind === 'supplier_po' && $tab === 'pending'
-            ? \App\Models\PurchaseOrder::whereIn('number', $rows->pluck('number')->filter())->pluck('number')->all() : [];
+        $numbers = $tab === 'pending' ? $rows->pluck('number')->filter() : collect();
+        $taken = match ($batch->kind) {
+            'supplier_po' => \App\Models\PurchaseOrder::whereIn('number', $numbers)->pluck('number')->all(),
+            'customer_invoice' => \App\Models\Invoice::where('type', 'invoice')->whereIn('number', $numbers)->pluck('number')->all(),
+            default => [],
+        };
 
         return view(match ($batch->kind) { 'opening_stock' => 'imports.stock', 'customer_po' => 'imports.po-copies', default => 'imports.show' }, compact('batch', 'rows', 'tab', 'counts', 'taken'));
     }
@@ -250,9 +254,13 @@ class ImportController extends Controller
     /** PO number used twice by mistake: keep this file under a -B/-C suffix. */
     public function renumber(ImportRow $row)
     {
-        abort_unless($row->batch->kind === 'supplier_po', 404);
-        $number = $this->importer->renumber($row);
-        \App\Models\AuditLog::record('import_renumbered', $row, null, ['number' => $number], 'PO number used twice; file kept as '.$number);
+        $importer = match ($row->batch->kind) {
+            'supplier_po' => $this->importer,
+            'customer_invoice' => app(CustomerInvoiceImporter::class),
+            default => abort(404),
+        };
+        $number = $importer->renumber($row);
+        \App\Models\AuditLog::record('import_renumbered', $row, null, ['number' => $number], 'Number used twice; file kept as '.$number);
 
         return back()->with('status', __('File will be imported as :no. Tick it and import.', ['no' => $number]));
     }

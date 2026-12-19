@@ -1272,9 +1272,9 @@
     "This import already has imported rows and cannot be deleted.": "Impor ini sudah punya baris yang diimpor dan tidak bisa dihapus.",
     "Import #:id deleted.": "Impor #:id dihapus.",
     "Delete": "Hapus",
-    "This PO number is free; no suffix needed.": "Nomor PO ini belum dipakai; tidak perlu akhiran.",
-    "No free suffix left for this PO number.": "Tidak ada akhiran tersisa untuk nomor PO ini.",
     "File will be imported as :no. Tick it and import.": "File akan diimpor sebagai :no. Centang lalu impor.",
-    "The PO number was used twice by mistake: keep this PO too, with a -B suffix.": "Nomor PO pernah terpakai dua kali: tetap simpan PO ini dengan akhiran -B.",
-    "Keep as -B": "Simpan sebagai -B"
+    "Keep as -B": "Simpan sebagai -B",
+    "This number is free; no suffix needed.": "Nomor ini belum dipakai; tidak perlu akhiran.",
+    "No free suffix left for this number.": "Tidak ada akhiran tersisa untuk nomor ini.",
+    "The number was used twice by mistake: keep this document too, with a -B suffix.": "Nomor pernah terpakai dua kali: tetap simpan dokumen ini dengan akhiran -B."
 }
