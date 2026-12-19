@@ -45,7 +45,7 @@
 </div></div>
 <div class="card">
   <div class="table-wrap"><table class="table">
-    <thead><tr><th>{{ __('Import') }}</th><th>{{ __('By') }}</th><th class="num">{{ __('Files') }}</th><th class="num">{{ __('To check') }}</th><th class="num">{{ __('Imported') }}</th><th class="num">{{ __('Skipped') }}</th></tr></thead>
+    <thead><tr><th>{{ __('Import') }}</th><th>{{ __('By') }}</th><th class="num">{{ __('Files') }}</th><th class="num">{{ __('To check') }}</th><th class="num">{{ __('Imported') }}</th><th class="num">{{ __('Skipped') }}</th><th></th></tr></thead>
     <tbody>
     @forelse($batches as $b)
       <tr>
@@ -55,9 +55,10 @@
         <td class="num">@if($b->pending_count)<span class="badge amber">{{ $b->pending_count }}</span>@else 0 @endif</td>
         <td class="num">{{ $b->imported_count }}</td>
         <td class="num">{{ $b->skipped_count }}</td>
+        <td>@if(! $b->imported_count)<form method="POST" action="{{ route('imports.destroy', $b) }}" onsubmit="return confirm(this.dataset.msg)" data-msg="{{ __('Delete this import? Nothing was imported from it yet.') }}">@csrf @method('DELETE')<button class="btn small">{{ __('Delete') }}</button></form>@endif</td>
       </tr>
     @empty
-      <tr><td colspan="6" class="empty">{{ __('No imports yet.') }}</td></tr>
+      <tr><td colspan="7" class="empty">{{ __('No imports yet.') }}</td></tr>
     @endforelse
     </tbody>
   </table></div>

@@ -138,6 +138,7 @@ Route::middleware('auth')->group(function () {
         Route::post('imports/unpaid', [ImportController::class, 'unpaid'])->name('imports.unpaid');
         Route::post('imports/stock', [ImportController::class, 'storeStock'])->name('imports.stock');
         Route::get('imports/{batch}', [ImportController::class, 'show'])->name('imports.show');
+        Route::delete('imports/{batch}', [ImportController::class, 'destroy'])->name('imports.destroy');
         Route::post('imports/{batch}/confirm', [ImportController::class, 'confirm'])->name('imports.confirm');
         Route::post('imports/{batch}/rematch', [ImportController::class, 'rematch'])->name('imports.rematch');
         Route::get('imports/rows/{row}', [ImportController::class, 'row'])->name('imports.row');

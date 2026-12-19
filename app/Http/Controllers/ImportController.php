@@ -125,6 +125,17 @@ class ImportController extends Controller
         return $files;
     }
 
+    /** Remove a batch nothing was imported from (e.g. a folder read twice by mistake). */
+    public function destroy(ImportBatch $batch)
+    {
+        abort_if($batch->rows()->where('status', 'imported')->exists(), 422, __('This import already has imported rows and cannot be deleted.'));
+        $batch->rows()->delete();
+        $batch->delete();
+        \App\Models\AuditLog::record('import_deleted', $batch, null, null, 'Import #'.$batch->id.' deleted');
+
+        return redirect()->route('imports.index')->with('status', __('Import #:id deleted.', ['id' => $batch->id]));
+    }
+
     public function show(Request $request, ImportBatch $batch)
     {
         $tab = $request->query('tab', 'pending');

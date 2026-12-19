@@ -182,4 +182,20 @@ class ImportTest extends TestCase
         $this->actingAs($ops)->get(route('imports.show', $row->import_batch_id))->assertOk()->assertSee('09/PO-AVT/X/2026');
         $this->actingAs($ops)->get(route('imports.row', $row))->assertOk();
     }
+
+    public function test_unused_batch_can_be_deleted_but_not_one_with_imports(): void
+    {
+        $ops = $this->userWithRoles(['operations']);
+        $empty = \App\Models\ImportBatch::create(['kind' => 'supplier_po', 'source' => 'folder x', 'created_by' => $ops->id]);
+        $empty->rows()->create(['file_name' => 'a.xlsx', 'file_hash' => 'h1']);
+        $this->actingAs($ops)->get(route('imports.index'))->assertOk()->assertSee(__('Delete'));
+        $this->actingAs($ops)->delete(route('imports.destroy', $empty))->assertRedirect(route('imports.index'));
+        $this->assertDatabaseMissing('import_batches', ['id' => $empty->id]);
+        $this->assertDatabaseCount('import_rows', 0);
+
+        $used = \App\Models\ImportBatch::create(['kind' => 'supplier_po', 'source' => 'folder y', 'created_by' => $ops->id]);
+        $used->rows()->create(['file_name' => 'b.xlsx', 'file_hash' => 'h2', 'status' => 'imported']);
+        $this->actingAs($ops)->delete(route('imports.destroy', $used))->assertStatus(422);
+        $this->assertDatabaseHas('import_batches', ['id' => $used->id]);
+    }
 }

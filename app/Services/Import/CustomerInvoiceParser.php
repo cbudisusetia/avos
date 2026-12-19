@@ -30,6 +30,9 @@ class CustomerInvoiceParser
             }
         }
         $rows = $rows ?: $this->clean($book->getSheet(0)->rangeToArray('A1:L80', null, true, false, false));
+        $book->disconnectWorksheets();
+        unset($book, $sheet);
+        gc_collect_cycles();
 
         $title = $this->find($rows, '/^(PROFORMA\s+)?INVOICE$/i');
         $titleText = $title ? strtoupper($rows[$title[0]][$title[1]]) : null;

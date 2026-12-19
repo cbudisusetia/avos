@@ -18,8 +18,12 @@ class SupplierPoParser
         $fileName ??= basename($path);
         $reader = IOFactory::createReaderForFile($path);
         $reader->setReadDataOnly(true);
-        $sheet = $reader->load($path)->getSheet(0);
-        $rows = $sheet->toArray(null, true, false, false); // calculated values, raw numbers
+        $book = $reader->load($path);
+        $rows = $book->getSheet(0)->toArray(null, true, false, false); // calculated values, raw numbers
+        // Free the workbook now: a folder of hundreds of files must fit in shared-hosting memory.
+        $book->disconnectWorksheets();
+        unset($book);
+        gc_collect_cycles();
         $rows = array_map(fn ($r) => array_map(fn ($c) => is_string($c) ? trim(preg_replace('/\s+/u', ' ', $c)) : $c, $r), $rows);
 
         $out = [

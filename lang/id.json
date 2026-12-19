@@ -1267,5 +1267,9 @@
     "Attach ticked files": "Lampirkan file yang dicentang",
     "Files are matched by PO number in the file name or PDF text, to customer POs in AVOS and to imported invoices that name the PO. The copy then appears on the order and in the invoice billing pack. No match yet? Import the invoices first and press \"Match again\", or type the PO number.": "File dicocokkan lewat nomor PO di nama file atau teks PDF, ke PO customer di AVOS dan ke invoice hasil impor yang menyebut PO tersebut. Salinannya lalu muncul di PO customer dan di Dokumen penagihan invoice. Belum cocok? Impor invoice dulu lalu tekan \"Cocokkan ulang\", atau ketik nomor PO-nya.",
     "Files (Excel, PDF, photo) or one .zip of the folder": "File (Excel, PDF, foto) atau satu .zip berisi folder",
-    "Customer PO copies": "Salinan PO customer"
+    "Customer PO copies": "Salinan PO customer",
+    "Delete this import? Nothing was imported from it yet.": "Hapus impor ini? Belum ada data yang diimpor darinya.",
+    "This import already has imported rows and cannot be deleted.": "Impor ini sudah punya baris yang diimpor dan tidak bisa dihapus.",
+    "Import #:id deleted.": "Impor #:id dihapus.",
+    "Delete": "Hapus"
 }
