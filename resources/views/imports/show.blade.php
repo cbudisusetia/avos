@@ -32,7 +32,7 @@
     </tr></thead>
     <tbody>
     @forelse($rows as $r)
-      @php $d = $r->data ?? []; @endphp
+      @php $d = $r->data ?? []; $unpaid ??= \App\Services\Import\CustomerInvoiceImporter::unpaidNumbers(); @endphp
       <tr>
         @if($tab === 'pending')<td><input type="checkbox" name="rows[]" value="{{ $r->id }}" form="confirm-form" @checked(! ($r->warnings)) aria-label="{{ $r->file_name }}"></td>@endif
         <td class="{{ $prj ? '' : 'mono nowrap' }}">@if($prj && ! empty($d['project_id']))<a href="{{ route('projects.show', $d['project_id']) }}">{{ $d['account'] ?? $r->number }}</a>@elseif($prj){{ $d['account'] ?? '-' }}@elseif($inv && ! empty($d['invoice_id']))<a href="{{ route('invoices.show', $d['invoice_id']) }}">{{ $r->number }}</a>@elseif($r->purchase_order_id)<a href="{{ route('purchase-orders.show', $r->purchase_order_id) }}">{{ $r->number ?? '-' }}</a>@else{{ $r->number ?? '-' }}@endif</td>
@@ -52,7 +52,7 @@
           @foreach($r->warnings ?? [] as $w)<div style="color:var(--amber)">{{ __($w) }}</div>@endforeach
         </td>
  @if($prj)<td class="nowrap"><span class="badge blue">{{ $statusLabels[$d['options']['status'] ?? 'active'] ?? '' }}</span> <a class="small" href="{{ route('imports.row', $r) }}">{{ __('Edit') }}</a></td>@endif
-        @if($tab === 'pending' && ! $prj)<td><input type="checkbox" name="open[]" value="{{ $r->id }}" form="confirm-form" aria-label="{{ __('Still open') }}"></td>@endif
+        @if($tab === 'pending' && ! $prj)<td><input type="checkbox" name="open[]" value="{{ $r->id }}" form="confirm-form" @checked($inv && in_array($r->number, $unpaid, true)) aria-label="{{ __('Still open') }}"></td>@endif
         <td class="nowrap">
           @if(in_array($r->status, ['pending']))
             <form method="POST" action="{{ route('imports.skip', $r) }}">@csrf<button class="btn small">{{ __('Skip') }}</button></form>

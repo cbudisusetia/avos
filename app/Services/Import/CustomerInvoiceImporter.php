@@ -24,6 +24,18 @@ class CustomerInvoiceImporter
 {
     use Concerns\MatchesCustomers;
 
+    /** Invoice numbers listed under Data import as not paid yet (normalised: 2-digit number, upper case). */
+    public static function unpaidNumbers(): array
+    {
+        $out = [];
+        preg_match_all('#\d{1,3}/INV-AVT/[IVXLC]+/\d{4}#i', (string) \App\Models\Setting::get('import_unpaid_invoices', ''), $m);
+        foreach ($m[0] as $n) {
+            $out[] = preg_replace('#^(\d)/#', '0$1/', strtoupper($n));
+        }
+
+        return array_values(array_unique($out));
+    }
+
     public function __construct(private CustomerInvoiceParser $parser) {}
 
     /** @param array<string,string> $files path => original name */

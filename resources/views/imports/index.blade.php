@@ -16,6 +16,12 @@
     </form>
   </div></div>
   <div class="card"><div class="card-body small">
+    <form method="POST" action="{{ route('imports.unpaid') }}" style="margin-bottom:16px">@csrf
+      <div class="field"><label for="unpaid">{{ __('Invoices not paid yet (one per line)') }}</label>
+        <textarea id="unpaid" name="unpaid" rows="5" class="mono" placeholder="13/INV-AVT/XI/2026">{{ \App\Models\Setting::get('import_unpaid_invoices', '') }}</textarea></div>
+      <p class="muted">{{ __('These invoice numbers get "Not paid yet" ticked automatically when invoices are imported.') }}</p>
+      <button class="btn small">{{ __('Save') }}</button>
+    </form>
     <h3 style="margin-top:0">{{ __('How files are handled') }}</h3>
     <ul style="padding-left:18px;margin:0;line-height:1.7">
       <li>{{ __('Files with "cancelled" in the name are skipped.') }}</li>

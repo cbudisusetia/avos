@@ -109,6 +109,11 @@ class InvoiceImportTest extends TestCase
         $this->assertSame('pending', $rows['Agoda INV09 Encorepro 2506.xlsx']->status);
         $this->assertSame('pending', $rows['Agoda INV09 Encorepro 2506.xlsx']->status);
 
+        // The list of unpaid invoices ticks "Not paid yet" on the review page.
+        $this->actingAs($ops)->post(route('imports.unpaid'), ['unpaid' => "9/INV-AVT/VI/2026 Agoda\n16/INV-AVT/XI/2026"])->assertSessionHasNoErrors();
+        $this->assertSame(['09/INV-AVT/VI/2026', '16/INV-AVT/XI/2026'], CustomerInvoiceImporter::unpaidNumbers());
+        $this->actingAs($ops)->get(route('imports.show', $batch))->assertOk()->assertSee('name="open[]" value="'.$rows['Agoda INV09 Encorepro 2506.xlsx']->id.'" form="confirm-form" checked', false);
+
         $ids = $batch->rows()->where('status', 'pending')->pluck('id')->all();
         $agoda = $rows['Agoda INV09 Encorepro 2506.xlsx'];
         $this->actingAs($ops)->post(route('imports.confirm', $batch), ['rows' => $ids, 'open' => [$agoda->id]])->assertSessionHasNoErrors();
@@ -126,6 +131,11 @@ class InvoiceImportTest extends TestCase
         $this->assertEquals($open->total, $open->balance());
 
         $dp = Invoice::where('number', '16/INV-AVT/XI/2026')->firstOrFail();
+        $this->assertSame('paid', $dp->status); // imported before being ticked
+        $this->actingAs($ops)->post(route('imports.unpaid'), ['unpaid' => "09/INV-AVT/VI/2026\n16/INV-AVT/XI/2026"]);
+        $dp->refresh();
+        $this->assertSame('issued', $dp->status);
+        $this->assertEquals(0, $dp->paid_amount);
         $this->assertSame('down_payment', $dp->kind);
         $this->assertEquals(36630000, $dp->total);
         $this->assertEquals(33000000, $dp->dpp);

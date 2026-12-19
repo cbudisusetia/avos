@@ -67,6 +67,24 @@ class ImportController extends Controller
         return redirect()->route('imports.show', $batch)->with('status', __(':n file(s) read. Check them, then import.', ['n' => count($files)]));
     }
 
+    public function unpaid(Request $request)
+    {
+        $request->validate(['unpaid' => ['nullable', 'string', 'max:20000']]);
+        \App\Models\Setting::put('import_unpaid_invoices', (string) $request->input('unpaid'));
+        // Invoices already imported as paid history (no payment recorded) become open receivables.
+        $reopened = 0;
+        foreach (\App\Models\Invoice::where('type', 'invoice')->where('status', 'paid')->whereIn('number', CustomerInvoiceImporter::unpaidNumbers())->doesntHave('allocations')->get() as $inv) {
+            $inv->update(['status' => 'issued', 'paid_amount' => 0]);
+            if ($inv->pph23 > 0 && ! $inv->withholdings()->exists()) {
+                $inv->withholdings()->create(['tax_type' => 'pph23', 'amount' => $inv->pph23]);
+            }
+            \App\Models\AuditLog::record('invoice_reopened', $inv, null, null, 'Listed as not paid yet under Data import');
+            $reopened++;
+        }
+
+        return back()->with('status', __(':n unpaid invoice number(s) saved.', ['n' => count(CustomerInvoiceImporter::unpaidNumbers())]).($reopened ? ' '.__(':n imported invoice(s) changed to not paid.', ['n' => $reopened]) : ''));
+    }
+
     /** Opening stock: the opname sheet plus (optionally) the Accurate inventory valuation export. */
     public function storeStock(Request $request, OpeningStockImporter $stock)
     {
