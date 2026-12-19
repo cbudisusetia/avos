@@ -35,7 +35,7 @@
   <div class="card">
     <div class="card-head"><h2 class="grow">{{ __('Lines') }}</h2><span class="muted small">{{ __('Unknown part numbers create a new product marked "to check".') }}</span></div>
     <div class="table-wrap"><table class="table lines-table">
-      <thead><tr><th style="min-width:170px">{{ __('Part no.') }}</th><th style="min-width:110px">{{ __('Brand') }}</th><th style="min-width:220px">{{ __('Description') }}</th><th style="width:90px">{{ __('Qty') }}</th><th style="width:90px">{{ __('UOM') }}</th><th style="min-width:140px">{{ __('Unit cost') }}</th><th style="min-width:120px">{{ __('Availability') }}</th><th style="min-width:150px">ETA</th><th class="num">{{ __('Total') }}</th><th></th></tr></thead>
+      <thead><tr><th style="width:44px"></th><th style="min-width:170px">{{ __('Part no.') }}</th><th style="min-width:110px">{{ __('Brand') }}</th><th style="min-width:220px">{{ __('Description') }}</th><th style="width:90px">{{ __('Qty') }}</th><th style="width:90px">{{ __('UOM') }}</th><th style="min-width:140px">{{ __('Unit cost') }}</th><th style="min-width:120px">{{ __('Availability') }}</th><th style="min-width:150px">ETA</th><th class="num">{{ __('Total') }}</th></tr></thead>
       <tbody data-lines>
       @foreach($lines as $i => $line)
         @include('purchase-orders.line-row', ['i' => $i, 'line' => $line])

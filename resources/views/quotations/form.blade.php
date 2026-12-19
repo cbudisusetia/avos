@@ -21,7 +21,7 @@
   <div class="card">
     <div class="card-head"><h2 class="grow">{{ __('Lines') }}</h2><span class="muted small">{{ __('Pick a part no. or type freely. Cost defaults to the 6-month average.') }}</span></div>
     <div class="table-wrap"><table class="table lines-table" style="min-width:1400px">
-      <thead><tr><th style="min-width:120px">{{ __('Group') }}</th><th style="min-width:150px">{{ __('Part no.') }}</th><th style="min-width:100px">{{ __('Brand') }}</th><th style="min-width:220px">{{ __('Description') }}</th><th>{{ __('Qty') }}</th><th>{{ __('UOM') }}</th><th style="min-width:130px">{{ __('Unit price') }}</th><th style="min-width:110px">{{ __('Discount') }}</th><th style="min-width:130px">{{ __('Unit cost') }}</th><th style="min-width:130px">{{ __('Availability') }}</th><th class="num">{{ __('Total') }}</th><th class="num">{{ __('Margin') }}</th><th></th></tr></thead>
+      <thead><tr><th style="width:44px"></th><th style="min-width:120px">{{ __('Group') }}</th><th style="min-width:150px">{{ __('Part no.') }}</th><th style="min-width:100px">{{ __('Brand') }}</th><th style="min-width:220px">{{ __('Description') }}</th><th>{{ __('Qty') }}</th><th>{{ __('UOM') }}</th><th style="min-width:130px">{{ __('Unit price') }}</th><th style="min-width:110px">{{ __('Discount') }}</th><th style="min-width:130px">{{ __('Unit cost') }}</th><th style="min-width:130px">{{ __('Availability') }}</th><th class="num">{{ __('Total') }}</th><th class="num">{{ __('Margin') }}</th></tr></thead>
       <tbody data-lines>
         @foreach($lines as $i => $line) @include('quotations.line-row', ['i' => $i, 'line' => $line]) @endforeach
       </tbody>

@@ -1,4 +1,5 @@
 <tr data-line>
+  <td><button type="button" class="btn small danger" data-remove-line title="{{ __('Remove line') }}" aria-label="{{ __('Remove line') }}">&times;</button></td>
   <td><select name="lines[{{ $i }}][item_group]" aria-label="{{ __('Group') }}"><option value="product" @selected(($line['item_group'] ?? 'product') === 'product')>{{ __('Product') }}</option><option value="service" @selected(($line['item_group'] ?? '') === 'service')>{{ __('Service') }}</option></select></td>
   <td><input type="text" name="lines[{{ $i }}][part_no]" value="{{ $line['part_no'] ?? '' }}" list="product-parts" aria-label="{{ __('Part no.') }}" data-part></td>
   <td><input type="text" name="lines[{{ $i }}][brand]" value="{{ $line['brand'] ?? '' }}" aria-label="{{ __('Brand') }}" data-brand></td>
@@ -11,5 +12,4 @@
   <td><input type="text" name="lines[{{ $i }}][availability]" value="{{ $line['availability'] ?? '' }}" list="availability" aria-label="{{ __('Availability') }}"></td>
   <td class="num" data-line-total>-</td>
   <td class="num small" data-line-margin>-</td>
-  <td><button type="button" class="btn small danger" data-remove-line aria-label="{{ __('Remove line') }}">&times;</button></td>
 </tr>

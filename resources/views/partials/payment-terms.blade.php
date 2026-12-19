@@ -3,7 +3,7 @@
   <div class="table-wrap"><table class="table">
     <thead><tr><th>{{ __('Label') }}</th><th style="width:100px">%</th><th>{{ __('Trigger') }}</th><th style="width:110px">{{ __('+ days') }}</th><th>DP</th></tr></thead>
     <tbody>
-    @for($i = 0; $i < 4; $i++)
+    @for($i = 0; $i < max(3, count($terms ?? [])); $i++)
       @php $t = old("pterms.$i", $terms[$i] ?? []); @endphp
       <tr>
         <td><input type="text" name="pterms[{{ $i }}][label]" value="{{ $t['label'] ?? '' }}" aria-label="{{ __('Label') }}"></td>
