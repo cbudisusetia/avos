@@ -912,5 +912,17 @@
     "Invoice number missing or not in the 01/INV-AVT/XII/2026 format.": "Nomor invoice kosong atau bukan format 01/INV-AVT/XII/2026.",
     "Invoice date not recognised.": "Tanggal invoice tidak dikenali.",
     "Another file has the same PO number for a different supplier.": "Ada file lain dengan nomor PO sama untuk supplier berbeda.",
-    "File name says PO-XX but the file has a PO number.": "Nama file PO-XX tetapi di dalam file ada nomor PO."
+    "File name says PO-XX but the file has a PO number.": "Nama file PO-XX tetapi di dalam file ada nomor PO.",
+    "In warehouse since :d": "Di gudang sejak :d",
+    "estimated from the last supplier PO": "perkiraan dari PO supplier terakhir",
+    ":n days": ":n hari",
+    "Stock age": "Umur stok",
+    "Last sold": "Terakhir terjual",
+    "Never": "Belum pernah",
+    "Stock age = days since the oldest unit on hand arrived. * = estimated from the last supplier PO (opening stock has no receipt date).": "Umur stok = jumlah hari sejak unit tertua yang masih ada masuk gudang. * = perkiraan dari PO supplier terakhir (stok awal tidak punya tanggal terima).",
+    "Stock age (oldest unit)": "Umur stok (unit tertua)",
+    "Age": "Umur",
+    "Sales history": "Riwayat penjualan",
+    "Invoices that include this part, newest first": "Invoice yang memuat barang ini, terbaru di atas",
+    "Not sold on any invoice yet.": "Belum pernah terjual di invoice mana pun."
 }

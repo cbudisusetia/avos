@@ -7,6 +7,11 @@ use Illuminate\Database\Eloquent\Model;
 
 class ProductAlias extends Model
 {
+    protected static function booted(): void
+    {
+        static::created(fn (self $a) => InvoiceLine::linkPart($a->product_id, $a->part_no));
+    }
+
     use Auditable;
 
     protected $guarded = ['id'];

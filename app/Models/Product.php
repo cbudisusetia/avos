@@ -8,6 +8,15 @@ use Illuminate\Support\Facades\DB;
 
 class Product extends Model
 {
+    protected static function booted(): void
+    {
+        static::saved(function (self $p) {
+            if ($p->wasRecentlyCreated || $p->wasChanged('part_no')) {
+                InvoiceLine::linkPart($p->id, $p->part_no);
+            }
+        });
+    }
+
     use Auditable;
 
     protected $guarded = ['id'];

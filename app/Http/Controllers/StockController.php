@@ -46,7 +46,9 @@ class StockController extends Controller
 
         $debts = \App\Models\StockDebt::open()->with('product')->orderBy('created_at')->get();
 
-        return view('stock.index', compact('products', 'value', 'canCost', 'debts'));
+        $ages = app(\App\Services\StockAge::class)->forProducts($products->pluck('id')->all());
+
+        return view('stock.index', compact('products', 'value', 'canCost', 'debts', 'ages'));
     }
 
     public function show(Request $request, Product $product)
@@ -54,8 +56,17 @@ class StockController extends Controller
         $units = $product->stockUnits()->with(['supplier', 'poLine.purchaseOrder', 'reservedProject', 'customer', 'project'])
             ->when(! $request->boolean('history'), fn ($q) => $q->whereNotIn('status', ['delivered', 'written_off']))
             ->orderBy('received_date')->get();
+        $age = app(\App\Services\StockAge::class);
+        $age->annotate($units);
+
+        // Sales of this part: invoice lines (imported history included), newest first.
+        $sales = \App\Models\InvoiceLine::with('invoice.customer')->where('product_id', $product->id)
+            ->whereHas('invoice', fn ($q) => $q->where('type', 'invoice')->whereNotIn('status', ['draft', 'cancelled']))
+            ->get()->sortByDesc(fn ($l) => $l->invoice->date->toDateString().sprintf('%09d', $l->invoice_id))->take(100)->values();
 
         return view('stock.show', [
+            'sales' => $sales,
+            'age' => $age->forProducts([$product->id])[$product->id],
             'product' => $product->load('brand'),
             'units' => $units,
             'summary' => $product->stockSummary(),

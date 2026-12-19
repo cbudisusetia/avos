@@ -47,7 +47,7 @@
     <button class="btn small">{{ __('Search') }}</button>
   </form></div>
   <div class="table-wrap"><table class="table">
-    <thead><tr><th>{{ __('Part no.') }}</th><th>{{ __('Name') }}</th><th class="num">{{ __('Free') }}</th><th class="num">{{ __('Reserved') }}</th><th class="num">{{ __('Demo') }}</th><th class="num">{{ __('In service') }}</th><th class="num">{{ __('Incoming') }}</th><th>{{ __('Next ETA') }}</th></tr></thead>
+    <thead><tr><th>{{ __('Part no.') }}</th><th>{{ __('Name') }}</th><th class="num">{{ __('Free') }}</th><th class="num">{{ __('Reserved') }}</th><th class="num">{{ __('Demo') }}</th><th class="num">{{ __('In service') }}</th><th class="num">{{ __('Incoming') }}</th><th>{{ __('Next ETA') }}</th><th>{{ __('Stock age') }}</th><th>{{ __('Last sold') }}</th></tr></thead>
     <tbody>
     @forelse($products as $p)
       <tr>
@@ -59,12 +59,15 @@
         <td class="num">{{ qty($p->service_qty ?? 0) }}</td>
         <td class="num">{{ qty($p->incoming_qty ?? 0) }}</td>
         <td class="nowrap">{{ $p->next_eta ? \Illuminate\Support\Carbon::parse($p->next_eta)->format('d M Y') : '-' }}</td>
+        <td class="nowrap">@include('stock.partials.age', ['a' => $ages[$p->id] ?? null])</td>
+        <td class="nowrap small">@if($ages[$p->id]['last_sold'] ?? null){{ $ages[$p->id]['last_sold']->format('d M Y') }}@if($ages[$p->id]['last_invoice'])<div class="muted mono">{{ $ages[$p->id]['last_invoice'] }}</div>@endif @else<span class="muted">{{ __('Never') }}</span>@endif</td>
       </tr>
     @empty
-      <tr><td colspan="8" class="empty">{{ __('No stock yet. Stock appears when goods are received on a supplier PO.') }}</td></tr>
+      <tr><td colspan="10" class="empty">{{ __('No stock yet. Stock appears when goods are received on a supplier PO.') }}</td></tr>
     @endforelse
     </tbody>
   </table></div>
+  <div class="muted small" style="padding:8px 16px">{{ __('Stock age = days since the oldest unit on hand arrived. * = estimated from the last supplier PO (opening stock has no receipt date).') }}</div>
   {{ $products->links() }}
 </div>
 @endsection
