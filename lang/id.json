@@ -1276,5 +1276,7 @@
     "Keep as -B": "Simpan sebagai -B",
     "This number is free; no suffix needed.": "Nomor ini belum dipakai; tidak perlu akhiran.",
     "No free suffix left for this number.": "Tidak ada akhiran tersisa untuk nomor ini.",
-    "The number was used twice by mistake: keep this document too, with a -B suffix.": "Nomor pernah terpakai dua kali: tetap simpan dokumen ini dengan akhiran -B."
+    "The number was used twice by mistake: keep this document too, with a -B suffix.": "Nomor pernah terpakai dua kali: tetap simpan dokumen ini dengan akhiran -B.",
+    "Faktur Pajak from Coretax (PDF or Excel list)": "Faktur Pajak dari Coretax (PDF atau daftar Excel)",
+    "Faktur Pajak from Coretax": "Faktur Pajak dari Coretax"
 }

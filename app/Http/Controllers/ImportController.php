@@ -46,7 +46,7 @@ class ImportController extends Controller
             foreach ($request->file('files') as $upload) {
                 $name = $upload->getClientOriginalName();
                 if (Str::lower($upload->getClientOriginalExtension()) === 'zip') {
-                    $files += $this->unzip($upload->getRealPath(), $tmp, match ($request->input('kind')) { 'faktur' => 'pdf', 'customer_po' => '(?:'.CustomerPoFileImporter::EXT.')', default => 'xlsx?' });
+                    $files += $this->unzip($upload->getRealPath(), $tmp, match ($request->input('kind')) { 'faktur' => '(?:pdf|xlsx?)', 'customer_po' => '(?:'.CustomerPoFileImporter::EXT.')', default => 'xlsx?' });
                 } else {
                     $path = $tmp.'/'.count($files).'.'.Str::lower($upload->getClientOriginalExtension());
                     copy($upload->getRealPath(), $path);
