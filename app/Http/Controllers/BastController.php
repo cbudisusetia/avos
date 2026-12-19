@@ -78,12 +78,18 @@ class BastController extends Controller
             $date = Carbon::parse($data['signed_date']);
             $bast->update(['status' => 'signed', 'signed_date' => $date]);
             $project = $bast->project;
-            $project->update(['status' => 'bast_signed', 'bast_date' => $date]);
-            foreach (StockUnit::with('product')->where('project_id', $project->id)->where('status', 'delivered')->whereNull('warranty_start')->get() as $u) {
+            // A BAST for one customer PO covers only that PO; a BAST without PO covers the whole project.
+            $orderId = $bast->sales_order_id;
+            $units = StockUnit::with('product')->where('project_id', $project->id)->where('status', 'delivered')->whereNull('warranty_start')
+                ->when($orderId, fn ($q) => $q->whereHas('deliveryLine.deliveryOrder', fn ($d) => $d->where('sales_order_id', $orderId)));
+            foreach ($units->get() as $u) {
                 $u->update(['warranty_start' => $date, 'warranty_end' => $u->product->warranty_months ? $date->copy()->addMonths($u->product->warranty_months) : null]);
             }
+            $openOrders = $orderId ? $project->salesOrders()->whereNotIn('status', ['cancelled'])->whereKeyNot($orderId)
+                ->whereDoesntHave('basts', fn ($b) => $b->where('status', 'signed'))->exists() : false;
+            $project->update(['bast_date' => $date] + ($openOrders ? [] : ['status' => 'bast_signed']));
             // Services are complete at BAST.
-            foreach ($project->salesOrders()->with('lines')->get() as $o) {
+            foreach ($project->salesOrders()->when($orderId, fn ($q) => $q->whereKey($orderId))->with('lines')->get() as $o) {
                 $o->lines->where('item_group', 'service')->each(fn ($l) => $l->update(['qty_delivered' => $l->qty]));
             }
             if ($request->hasFile('file')) {

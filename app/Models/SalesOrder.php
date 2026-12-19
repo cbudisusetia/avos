@@ -23,6 +23,7 @@ class SalesOrder extends Model
     public function paymentTerms() { return $this->morphMany(PaymentTerm::class, 'termable')->orderBy('seq'); }
     public function deliveryOrders() { return $this->hasMany(DeliveryOrder::class); }
     public function invoices() { return $this->hasMany(Invoice::class); }
+    public function basts() { return $this->hasMany(Bast::class); }
     public function purchaseOrders() { return $this->hasMany(PurchaseOrder::class); }
     public function attachments() { return $this->morphMany(Attachment::class, 'attachable'); }
     public function costLines() { return $this->morphMany(CostLine::class, 'costable'); }

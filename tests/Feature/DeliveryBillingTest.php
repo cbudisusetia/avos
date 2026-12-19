@@ -252,6 +252,44 @@ class DeliveryBillingTest extends TestCase
         $this->assertEquals(1, $o->fresh()->lines->firstWhere('item_group', 'service')->qty_delivered);
     }
 
+    public function test_project_with_two_customer_pos_and_bast_per_po(): void
+    {
+        $pm = $this->userWithRoles(['project_manager']);
+        $this->stock($this->x50, ['J1', 'J2', 'S1', 'S2'], 20000000);
+        StockUnit::create(['product_id' => $this->cable->id, 'qty' => 10, 'status' => 'in_stock', 'unit_cost' => 50000, 'received_date' => '2026-09-01']);
+        $jkt = $this->order('project');
+        $jkt->project->update(['pm_user_id' => $pm->id]);
+        $sby = app(SalesService::class)->createOrder(['customer_id' => $this->customer->id, 'customer_po_no' => 'PO-SITE-2', 'customer_po_date' => '2026-12-18', 'kind' => 'project', 'project_id' => $jkt->project_id],
+            null, [['item_group' => 'product', 'part_no' => 'X50', 'description' => 'Studio X50', 'qty' => 2, 'uom' => 'Unit', 'unit_price' => 30000000],
+                ['item_group' => 'service', 'description' => 'Installation site 2', 'qty' => 1, 'uom' => 'Lot', 'unit_price' => 5000000]],
+            [['label' => 'Full 30 days after BAST', 'percent' => 100, 'trigger' => 'bast', 'offset_days' => 30]], $this->ops);
+        $this->assertSame($jkt->project_id, $sby->project_id);
+        $this->assertSame(2, $jkt->project->salesOrders()->count());
+
+        $this->actingAs($pm)->post('/delivery', ['sales_order_id' => $jkt->id, 'date' => '2026-12-18', 'method' => 'direct', 'lines' => [$this->line($jkt, 'X50')->id => ['qty' => 2, 'serials' => "J1\nJ2"], $this->line($jkt, 'CAB')->id => ['qty' => 10]]])->assertRedirect();
+        $this->actingAs($pm)->post('/delivery', ['sales_order_id' => $sby->id, 'date' => '2026-12-19', 'method' => 'direct', 'lines' => [$sby->lines->firstWhere('part_no', 'X50')->id => ['qty' => 2, 'serials' => "S1\nS2"]]])->assertRedirect();
+
+        // BAST for the first PO only: its units get warranty, the second PO's do not, project not yet complete.
+        $this->actingAs($pm)->post("/projects/{$jkt->project_id}/bast", ['date' => '2027-01-10', 'sales_order_id' => $jkt->id, 'scope' => 'Site 1'])->assertRedirect();
+        $b1 = $jkt->project->basts()->first();
+        $this->actingAs($pm)->post("/bast/{$b1->id}/sign", ['signed_date' => '2027-01-12'])->assertRedirect();
+        $this->assertNotNull(StockUnit::where('serial_no', 'J1')->value('warranty_start'));
+        $this->assertNull(StockUnit::where('serial_no', 'S1')->value('warranty_start'));
+        $this->assertNotSame('bast_signed', $jkt->project->fresh()->status);
+        $this->assertEquals(0, $sby->fresh()->lines->firstWhere('item_group', 'service')->qty_delivered);
+
+        $this->actingAs($pm)->post("/projects/{$jkt->project_id}/bast", ['date' => '2027-02-01', 'sales_order_id' => $sby->id, 'scope' => 'Site 2'])->assertRedirect();
+        $b2 = $jkt->project->basts()->latest('id')->first();
+        $this->actingAs($pm)->post("/bast/{$b2->id}/sign", ['signed_date' => '2027-02-03'])->assertRedirect();
+        $this->assertSame('2027-02-03', StockUnit::where('serial_no', 'S1')->first()->warranty_start->toDateString());
+        $this->assertSame('bast_signed', $jkt->project->fresh()->status);
+
+        // Each PO is invoiced on its own.
+        $this->actingAs($this->ops)->post("/orders/{$jkt->id}/invoice", ['date' => '2027-01-12'])->assertRedirect();
+        $this->actingAs($this->ops)->post("/orders/{$sby->id}/invoice", ['date' => '2027-02-03'])->assertRedirect();
+        $this->assertSame(2, Invoice::where('type', 'invoice')->where('project_id', $jkt->project_id)->count());
+    }
+
     public function test_returns_rma_replace_and_credit_note(): void
     {
         $this->stock($this->x50, ['A1', 'A2'], 20000000, '2026-10-01');
