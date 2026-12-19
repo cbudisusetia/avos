@@ -37,3 +37,17 @@ Artisan::command('avos:import-pos {dir} {--user=admin : username that does the i
         $this->info("$n PO(s) imported as history.");
     }
 })->purpose('Read supplier PO Excel files from a folder for import');
+
+// Read a folder of customer invoice Excel files (PDF and proforma files are left out).
+Artisan::command('avos:import-invoices {dir} {--user=admin : username that does the import}', function (\App\Services\Import\CustomerInvoiceImporter $importer) {
+    $user = \App\Models\User::where('username', $this->option('user'))->firstOrFail();
+    $files = [];
+    foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(rtrim($this->argument('dir'), '/'), FilesystemIterator::SKIP_DOTS)) as $f) {
+        if (preg_match('/\.xlsx?$/i', $f->getFilename()) && ! str_starts_with($f->getFilename(), '~$')) {
+            $files[$f->getPathname()] = $f->getFilename();
+        }
+    }
+    ksort($files);
+    $batch = $importer->stage($files, $user, 'folder '.basename($this->argument('dir')));
+    $this->info('Batch #'.$batch->id.': '.json_encode($batch->rows()->selectRaw('status, count(*) c')->groupBy('status')->pluck('c', 'status')));
+})->purpose('Read customer invoice Excel files from a folder for import');

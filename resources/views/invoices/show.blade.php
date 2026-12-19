@@ -5,7 +5,7 @@
 <div class="page-head">
   <div class="grow">
     <h1><span class="badge {{ $inv->isProforma() ? '' : 'blue' }}">{{ $inv->isProforma() ? 'PI' : 'INV' }}</span> <span class="mono">{{ $inv->number }}</span> @include('partials.doc-status', ['status' => $inv->isOverdue() ? 'overdue' : $inv->status])</h1>
-    <div class="sub">{{ $inv->customer->name }} · {{ $inv->date->format('d M Y') }} · {{ __('Due') }} {{ $inv->due_date->format('d M Y') }} · PO <a class="mono" href="{{ route('orders.show', $inv->salesOrder) }}">{{ $inv->salesOrder?->customer_po_no }}</a>
+    <div class="sub">{{ $inv->customer->name }} · {{ $inv->date->format('d M Y') }} · {{ __('Due') }} {{ $inv->due_date->format('d M Y') }} @if($inv->salesOrder)· PO <a class="mono" href="{{ route('orders.show', $inv->salesOrder) }}">{{ $inv->salesOrder->customer_po_no }}</a>@else· {{ __('Imported') }}@endif
       @if($inv->kind === 'down_payment') · <span class="badge">DP</span>@endif @if($inv->proforma) · {{ __('from') }} <a class="mono" href="{{ route('invoices.show', $inv->proforma) }}">{{ $inv->proforma->number }}</a>@endif</div>
   </div>
   <div class="actions">

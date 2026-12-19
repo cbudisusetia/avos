@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\ImportBatch;
 use App\Models\ImportRow;
+use App\Services\Import\CustomerInvoiceImporter;
 use App\Services\Import\OpeningStockImporter;
 use App\Services\Import\SupplierPoImporter;
 use Illuminate\Http\Request;
@@ -34,6 +35,7 @@ class ImportController extends Controller
         $request->validate([
             'files' => ['required', 'array', 'max:20'],
             'files.*' => ['file', 'max:51200', 'mimes:xlsx,xls,zip'],
+            'kind' => ['nullable', 'in:supplier_po,customer_invoice'],
         ]);
         $tmp = storage_path('app/import-tmp/'.Str::random(12));
         File::ensureDirectoryExists($tmp);
@@ -52,7 +54,9 @@ class ImportController extends Controller
             if (! $files) {
                 throw ValidationException::withMessages(['files' => __('No Excel files found in the upload.')]);
             }
-            $batch = $this->importer->stage($files, $request->user());
+            $batch = $request->input('kind') === 'customer_invoice'
+                ? app(CustomerInvoiceImporter::class)->stage($files, $request->user())
+                : $this->importer->stage($files, $request->user());
         } finally {
             File::deleteDirectory($tmp); // the Excel files are not kept; the parsed data is
         }
@@ -131,16 +135,17 @@ class ImportController extends Controller
         $open = array_map('intval', $data['open'] ?? []);
         $done = 0;
         $errors = [];
+        $importer = $batch->kind === 'customer_invoice' ? app(CustomerInvoiceImporter::class) : $this->importer;
         foreach ($batch->rows()->whereIn('id', $data['rows'])->whereIn('status', ['pending', 'skipped'])->get() as $row) {
             try {
-                $this->importer->confirm($row, $request->user(), in_array($row->id, $open, true));
+                $importer->confirm($row, $request->user(), in_array($row->id, $open, true));
                 $done++;
             } catch (ValidationException $e) {
                 $errors[] = $row->file_name.': '.collect($e->errors())->flatten()->first();
             }
         }
 
-        $back = back()->with('status', __(':n PO(s) imported.', ['n' => $done]));
+        $back = back()->with('status', $batch->kind === 'customer_invoice' ? __(':n invoice(s) imported.', ['n' => $done]) : __(':n PO(s) imported.', ['n' => $done]));
 
         return $errors ? $back->withErrors(['rows' => implode(' | ', $errors)]) : $back;
     }

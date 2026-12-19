@@ -4,8 +4,10 @@
 <div class="page-head"><div class="grow"><h1>{{ __('Data import') }}</h1><div class="sub">{{ __('Read old supplier PO Excel files into AVOS. Files are checked first; nothing is saved as a PO until you confirm.') }}</div></div></div>
 <div class="grid grid-2">
   <div class="card"><div class="card-body">
-    <h3 style="margin-top:0">{{ __('Supplier POs from Excel') }}</h3>
+    <h3 style="margin-top:0">{{ __('Supplier POs or customer invoices from Excel') }}</h3>
     <form method="POST" action="{{ route('imports.store') }}" enctype="multipart/form-data">@csrf
+      <div class="field"><label for="kind">{{ __('Type of files') }}</label>
+        <select id="kind" name="kind"><option value="supplier_po">{{ __('Supplier POs') }}</option><option value="customer_invoice" @selected(old('kind') === 'customer_invoice')>{{ __('Customer invoices') }}</option></select></div>
       <div class="field"><label for="files">{{ __('Excel files (.xlsx) or one .zip of the folder') }}</label>
         <input type="file" id="files" name="files[]" multiple accept=".xlsx,.xls,.zip" required>
         @error('files')<div class="error">{{ $message }}</div>@enderror @error('files.*')<div class="error">{{ $message }}</div>@enderror</div>
@@ -22,6 +24,7 @@
       <li>{{ __('PO numbers already in AVOS are skipped.') }}</li>
       <li>{{ __('Imported POs keep their number and count as received history (no stock added). Tick "Still open" for POs still waiting for goods.') }}</li>
       <li>{{ __('New suppliers and part numbers are created and flagged for review.') }}</li>
+      <li>{{ __('Customer invoices: only files titled INVOICE are imported; PROFORMA INVOICE files are skipped. PDFs are ignored (the Excel file has the same invoice). Imported invoices count as paid; tick "Not paid yet" for open ones.') }}</li>
     </ul>
   </div></div>
 </div>
@@ -40,7 +43,7 @@
     <tbody>
     @forelse($batches as $b)
       <tr>
-        <td><a href="{{ route('imports.show', $b) }}">#{{ $b->id }} · {{ $b->kind === 'opening_stock' ? __('Opening stock') : __('Supplier POs') }} · {{ $b->created_at->format('d M Y H:i') }}</a> <span class="muted small">{{ $b->source }}</span></td>
+        <td><a href="{{ route('imports.show', $b) }}">#{{ $b->id }} · {{ ['opening_stock' => __('Opening stock'), 'customer_invoice' => __('Customer invoices')][$b->kind] ?? __('Supplier POs') }} · {{ $b->created_at->format('d M Y H:i') }}</a> <span class="muted small">{{ $b->source }}</span></td>
         <td class="small">{{ $b->creator?->name }}</td>
         <td class="num">{{ $b->rows_count }}</td>
         <td class="num">@if($b->pending_count)<span class="badge amber">{{ $b->pending_count }}</span>@else 0 @endif</td>
