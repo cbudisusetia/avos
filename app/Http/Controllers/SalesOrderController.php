@@ -131,4 +131,20 @@ class SalesOrderController extends Controller
         $u = auth()->user();
         abort_unless($u->isSuperuser() || $u->hasRole('operations') || $o->sales_user_id === $u->id || ($o->project && $o->project->pm_user_id === $u->id), 403);
     }
+
+    public function cancel(Request $request, SalesOrder $order, \App\Services\OrderCancellation $cancel)
+    {
+        $data = $request->validate(['reason' => ['required', 'string', 'max:2000'], 'penalty' => ['required', 'numeric', 'min:0'], 'penalty_ppn' => ['nullable', 'boolean']]);
+        $cancel->request($order, $data['reason'], (float) $data['penalty'], $request->boolean('penalty_ppn'), $request->user());
+
+        return back()->with('status', $order->fresh()->status === 'cancelled' ? __('Customer PO cancelled.') : __('Cancellation sent to a superuser for approval.'));
+    }
+
+    public function decideCancel(Request $request, SalesOrder $order, \App\Services\OrderCancellation $cancel)
+    {
+        $data = $request->validate(['decision' => ['required', 'in:approve,reject'], 'note' => ['nullable', 'string', 'max:1000']]);
+        $cancel->decide($order, $data['decision'] === 'approve', $data['note'] ?? null, $request->user());
+
+        return back()->with('status', $data['decision'] === 'approve' ? __('Customer PO cancelled.') : __('Cancellation rejected.'));
+    }
 }

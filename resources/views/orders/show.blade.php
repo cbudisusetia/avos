@@ -76,5 +76,37 @@
     @forelse($order->invoices as $inv)<div class="mono">{{ $inv->isProforma() ? 'PI' : 'INV' }} @if($u->canDo('invoices.manage'))<a href="{{ route('invoices.show', $inv) }}">{{ $inv->number }}</a>@else{{ $inv->number }}@endif · {{ idr($inv->total) }} @include('partials.doc-status', ['status' => $inv->status])</div>@empty<span class="muted">{{ __('No invoice yet.') }}</span>@endforelse
   </div></div>
 </div>
+@php $canCancel = $u->canDo('orders.manage') && ! in_array($order->status, ['cancelled', 'invoiced', 'closed'], true); @endphp
+@if($order->cancel_status || $canCancel)
+<div class="card" id="cancel" style="margin-top:16px"><div class="card-head"><h2>{{ __('Cancel customer PO') }}</h2></div><div class="card-body">
+  @if($order->cancel_status === 'pending')
+    <div class="alert">{{ __('Cancellation waiting for superuser approval.') }} {{ __('Reason') }}: {{ $order->cancel_reason }}@if($seeCost || $u->canDo('invoices.manage')) · {{ __('Penalty :amt', ['amt' => idr($order->cancel_penalty)]) }}@endif</div>
+    @if($u->canDo('approvals.decide'))
+    <form method="POST" action="{{ route('orders.cancel.decide', $order) }}" class="filters">@csrf
+      <label class="grow">{{ __('Note') }}<input type="text" name="note" style="width:100%"></label>
+      <button class="btn danger" name="decision" value="approve" data-confirm="{{ __('Cancel this customer PO now? A penalty invoice is issued if there is a penalty.') }}">{{ __('Approve cancellation') }}</button>
+      <button class="btn" name="decision" value="reject">{{ __('Reject') }}</button>
+    </form>
+    @endif
+  @elseif($order->status === 'cancelled')
+    <p>{{ __('Cancelled on :d.', ['d' => $order->cancelled_at?->format('d M Y')]) }} {{ $order->cancel_reason }}
+      @if($order->penalty_invoice_id) · <a class="mono" href="{{ route('invoices.show', $order->penalty_invoice_id) }}">{{ \App\Models\Invoice::find($order->penalty_invoice_id)?->number }}</a>@endif</p>
+    @if($order->purchaseOrders->whereNotIn('status', ['cancelled', 'received'])->isNotEmpty())<p class="muted small">{{ __('Supplier POs for this order stay open: cancel them with the supplier or keep the goods as stock.') }}</p>@endif
+  @else
+    @if($order->cancel_status === 'rejected')<p class="muted small">{{ __('An earlier cancellation request was rejected.') }}</p>@endif
+    @php $sug = app(\App\Services\OrderCancellation::class)->suggest($order); @endphp
+    <details><summary>{{ __('Cancel this customer PO') }}</summary>
+    <form method="POST" action="{{ route('orders.cancel', $order) }}" class="form-grid" style="margin-top:10px">@csrf
+      <x-field name="reason" type="textarea" class="full" :label="__('Reason')" required/>
+      <x-field name="penalty" type="number" step="any" min="0" :label="__('Penalty (IDR, before PPN)')" :value="$sug['penalty']" required
+        :hint="__(':pct% of undelivered indent items (:base). Change if agreed otherwise; 0 = no penalty.', ['pct' => +$sug['pct'], 'base' => idr($sug['base'])])"/>
+      <div class="field"><label>&nbsp;</label><x-check name="penalty_ppn" :label="__('Penalty with PPN (check with tax consultant)')" :checked="false"/></div>
+      <div class="full"><button class="btn danger">{{ $u->isSuperuser() ? __('Cancel PO now') : __('Request cancellation') }}</button>
+        <span class="muted small">{{ __('Reserved stock is released and open payment terms are cancelled.') }}</span></div>
+    </form>
+    </details>
+  @endif
+</div></div>
+@endif
 @include('partials.notes', ['model' => $order, 'type' => 'order'])
 @endsection

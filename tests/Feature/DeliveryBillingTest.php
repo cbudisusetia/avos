@@ -306,6 +306,31 @@ class DeliveryBillingTest extends TestCase
         $this->actingAs($this->ops)->get(route('returns.index'))->assertOk();
     }
 
+    public function test_cancel_customer_po_needs_superuser_and_issues_30_pct_penalty(): void
+    {
+        $supplier = Supplier::create(['code' => 'S1', 'name' => 'Distributor']);
+        $o = $this->order();
+        $po = PurchaseOrder::create(['supplier_id' => $supplier->id, 'date' => '2026-12-18', 'status' => 'approved', 'number' => '01/PO-AVT/XII/2026', 'sales_order_id' => $o->id]);
+        $po->lines()->create(['product_id' => $this->x50->id, 'sales_order_line_id' => $this->line($o, 'X50')->id, 'description' => 'Studio X50', 'qty' => 2, 'unit_cost' => 24000000, 'line_total' => 48000000]);
+        $this->stock($this->x50, ['R1'], 20000000, '2026-11-01', ['status' => 'reserved', 'reserved_sales_order_line_id' => $this->line($o, 'X50')->id]);
+
+        $sug = app(\App\Services\OrderCancellation::class)->suggest($o->fresh('lines'));
+        $this->assertEquals(18000000, $sug['penalty']); // 30% of 2 x 30,000,000 indent
+
+        $this->actingAs($this->ops)->post(route('orders.cancel', $o), ['reason' => 'Customer batal proyek', 'penalty' => 18000000])->assertRedirect();
+        $this->assertSame(['pending', 'open'], [$o->fresh()->cancel_status, $o->fresh()->status]);
+        $this->actingAs($this->ops)->post(route('orders.cancel.decide', $o), ['decision' => 'approve'])->assertForbidden();
+
+        $this->actingAs($this->boss)->post(route('orders.cancel.decide', $o), ['decision' => 'approve'])->assertRedirect();
+        $o->refresh();
+        $this->assertSame(['cancelled', 'approved'], [$o->status, $o->cancel_status]);
+        $this->assertSame('in_stock', StockUnit::where('serial_no', 'R1')->value('status'));
+        $pen = Invoice::findOrFail($o->penalty_invoice_id);
+        $this->assertSame(['penalty', 0.0, 18000000.0, false], [$pen->kind, (float) $pen->ppn, (float) $pen->expected_payment, (bool) $pen->issue_faktur]);
+        $this->assertSame(0, $o->paymentTerms()->whereIn('status', ['pending', 'triggered'])->count());
+        $this->actingAs($this->ops)->get(route('orders.show', $o))->assertOk()->assertSee($pen->number);
+    }
+
     public function test_cancel_do_returns_units_superuser_only(): void
     {
         $this->stock($this->x50, ['C1'], 20000000);

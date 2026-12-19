@@ -148,12 +148,13 @@ class BillingService
             $gross = $product + $service;
             $dpp = round($gross - $discount - $dp, 2);
             $share = fn ($part) => $gross > 0 ? $dpp * $part / $gross : 0;
-            $rate = (float) Setting::get('ppn_rate', 11);
+            $noPpn = (bool) ($attrs['no_ppn'] ?? false);
+            $rate = $noPpn ? 0 : (float) Setting::get('ppn_rate', 11);
             $ppn = round($dpp * $rate / 100);
             $total = $dpp + $ppn;
             $isInvoice = $type === 'invoice';
-            $pph23 = $c->withholds_pph23 ? round($share($service) * (float) Setting::get('pph23_rate', 2) / 100) : 0;
-            $pph22 = $c->withholds_pph22 ? round($share($product) * (float) Setting::get('pph22_rate', 1.5) / 100) : 0;
+            $pph23 = $kind !== 'penalty' && $c->withholds_pph23 ? round($share($service) * (float) Setting::get('pph23_rate', 2) / 100) : 0;
+            $pph22 = $kind !== 'penalty' && $c->withholds_pph22 ? round($share($product) * (float) Setting::get('pph22_rate', 1.5) / 100) : 0;
             $wapuPpn = $c->is_wapu ? $ppn : 0;
 
             $inv = Invoice::create([
@@ -167,7 +168,7 @@ class BillingService
                 'pph23' => $pph23, 'pph22' => $pph22, 'ppn_collected_by_customer' => $wapuPpn,
                 'expected_payment' => $total - $pph23 - $pph22 - $wapuPpn,
                 'meterai_needed' => $isInvoice && $total > (float) Setting::get('meterai_threshold', 5000000),
-                'issue_faktur' => $isInvoice ? ($attrs['issue_faktur'] ?? true) : false,
+                'issue_faktur' => $isInvoice && ! $noPpn ? ($attrs['issue_faktur'] ?? true) : false,
                 'faktur_code' => $isInvoice ? ($c->is_wapu ? '03' : '04') : null,
                 'created_by' => $user->id,
             ]);
@@ -188,7 +189,7 @@ class BillingService
             if ($inv->payment_term_id) {
                 PaymentTerm::whereKey($inv->payment_term_id)->update(['status' => 'invoiced']);
             }
-            if ($isInvoice && $kind !== 'down_payment') {
+            if ($isInvoice && ! in_array($kind, ['down_payment', 'penalty'], true)) {
                 $order->load('lines');
                 $done = $order->lines->every(fn ($l) => (float) $l->qty_invoiced >= (float) $l->qty);
                 if ($done) {
@@ -228,6 +229,15 @@ class BillingService
 
             return $payment;
         });
+    }
+
+    /** Cancellation penalty (e.g. 30% of indent items). PPN only when the superuser ticks it; no PPh withheld. */
+    public function penaltyInvoice(SalesOrder $order, float $amount, bool $withPpn, string $date, User $user): Invoice
+    {
+        $line = ['item_group' => 'product', 'description' => __('Cancellation penalty · PO :po', ['po' => $order->customer_po_no]), 'qty' => 1, 'uom' => 'Lot',
+            'unit_price' => $amount, 'discount_amount' => 0, 'line_total' => $amount, 'pph23_applicable' => false];
+
+        return $this->make($order, 'invoice', 'penalty', [$line], ['date' => $date, 'no_ppn' => ! $withPpn], $user, false);
     }
 
     public function refreshStatus(Invoice $inv): void

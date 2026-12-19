@@ -65,6 +65,7 @@ Route::middleware('auth')->group(function () {
         Route::get('stock-adjustments/create', [StockAdjustmentController::class, 'create'])->name('stock-adjustments.create');
         Route::post('stock-adjustments', [StockAdjustmentController::class, 'store'])->name('stock-adjustments.store');
     });
+    Route::post('orders/{order}/cancel/decide', [SalesOrderController::class, 'decideCancel'])->middleware('can:approvals.decide')->name('orders.cancel.decide');
     Route::post('stock-adjustments/{adjustment}/decide', [StockAdjustmentController::class, 'decide'])->middleware('can:approvals.decide')->name('stock-adjustments.decide');
     Route::middleware('can:demo.manage')->group(function () {
         Route::get('demo', [DemoLoanController::class, 'index'])->name('demo.index');
@@ -179,6 +180,7 @@ Route::middleware('auth')->group(function () {
         Route::get('orders/create', [SalesOrderController::class, 'create'])->name('orders.create');
         Route::post('orders', [SalesOrderController::class, 'store'])->name('orders.store');
         Route::post('orders/{order}/files', [SalesOrderController::class, 'upload'])->name('orders.upload');
+        Route::post('orders/{order}/cancel', [SalesOrderController::class, 'cancel'])->name('orders.cancel');
     });
     Route::get('orders/{order}', [SalesOrderController::class, 'show'])->name('orders.show');
     Route::get('projects', [ProjectController::class, 'index'])->name('projects.index');

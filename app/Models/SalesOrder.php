@@ -11,7 +11,7 @@ class SalesOrder extends Model
 
     protected $guarded = ['id'];
 
-    protected $casts = ['customer_po_date' => 'date', 'bill_to' => 'array', 'overdue_override' => 'boolean'];
+    protected $casts = ['customer_po_date' => 'date', 'bill_to' => 'array', 'overdue_override' => 'boolean', 'cancel_penalty_ppn' => 'boolean', 'cancelled_at' => 'datetime'];
 
     public function customer() { return $this->belongsTo(Customer::class); }
     public function endUser() { return $this->belongsTo(Customer::class, 'end_user_id'); }
