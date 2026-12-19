@@ -31,6 +31,7 @@ use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\SettingController;
 use App\Http\Controllers\SupplierController;
+use App\Http\Controllers\DemoLoanController;
 use App\Http\Controllers\NoteController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\WarehouseController;
@@ -50,6 +51,17 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
+    Route::middleware('can:demo.manage')->group(function () {
+        Route::get('demo', [DemoLoanController::class, 'index'])->name('demo.index');
+        Route::get('demo/create', [DemoLoanController::class, 'create'])->name('demo.create');
+        Route::post('demo', [DemoLoanController::class, 'store'])->name('demo.store');
+        Route::post('demo/units', [DemoLoanController::class, 'markUnit'])->name('demo.units.mark');
+        Route::post('demo/units/{unit}/release', [DemoLoanController::class, 'releaseUnit'])->name('demo.units.release');
+        Route::get('demo/{demo}', [DemoLoanController::class, 'show'])->name('demo.show');
+        Route::get('demo/{demo}/print', [DemoLoanController::class, 'print'])->name('demo.print');
+        Route::post('demo/{demo}/return', [DemoLoanController::class, 'giveBack'])->name('demo.return');
+        Route::post('demo/{demo}/extend', [DemoLoanController::class, 'extend'])->name('demo.extend');
+    });
     Route::patch('notes/{type}/{id}', [NoteController::class, 'update'])->whereNumber('id')->name('notes.update');
     Route::post('logout', [LoginController::class, 'logout'])->name('logout');
     Route::get('security', [TwoFactorController::class, 'show'])->name('security');

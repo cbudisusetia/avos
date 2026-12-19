@@ -157,6 +157,19 @@ class ReminderService
                 $w->invoice->number.' · '.$w->invoice->customer->name, strtoupper($w->tax_type).' '.idr($w->amount), route('invoices.show', $w->invoice), false));
         }
 
+        // Demo loans: 2 days before the return date, the day after, then every Monday while still out.
+        $wh = User::active()->withRole('warehouse')->get();
+        foreach (\App\Models\DemoLoan::with('sales')->whereIn('status', ['out', 'partially_returned'])->whereDate('planned_return_date', '<=', $today->copy()->addDays(2))->get() as $loan) {
+            $days = (int) $loan->planned_return_date->diffInDays($today, false); // >0 late
+            $stage = match (true) { $days === -2 => 'd-2', $days === 1 => 'd+1', $days > 1 && $today->isMonday() => 'week-'.$today->format('o-W'), default => null };
+            if (! $stage) {
+                continue;
+            }
+            $items->push($this->item('demo_return', $loan, $stage, collect(array_filter([$loan->sales]))->concat($wh)->whenEmpty(fn () => $opsOrSupers)->unique('id'),
+                $days > 0 ? __('Demo late :n d', ['n' => $days]) : __('Demo back in 2 days'),
+                $loan->number.' · '.($loan->borrower_company ?: $loan->borrower_name), __('Return by :date', ['date' => $loan->planned_return_date->format('d M Y')]), route('demo.show', $loan), $days > 0));
+        }
+
         // Goods to replace (used spare/backup/borrowed units): every Monday until settled.
         if ($today->isMonday()) {
             $wh = User::active()->withRole('warehouse')->get();

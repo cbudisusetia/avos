@@ -21,7 +21,7 @@
       <tr>
         <td class="mono">{{ $u->serial_no ?? '-' }}</td>
         <td class="num">{{ qty($u->qty) }}</td>
-        <td>@include('partials.unit-status', ['status' => $u->status]) @if($u->is_demo)<span class="badge amber">{{ __('Demo') }}</span>@endif</td>
+        <td>@include('partials.unit-status', ['status' => $u->status]) @if($u->is_demo)<span class="badge amber">{{ __('Demo') }}</span>@endif @if($u->is_ex_demo)<span class="badge">Ex-demo</span>@endif</td>
         <td class="nowrap">{{ $u->received_date?->format('d M Y') }}</td>
         <td class="nowrap">@if(in_array($u->status, \App\Services\StockAge::ON_HAND) && $u->since_date)@php($d = (int) $u->since_date->diffInDays(today()))<span class="badge {{ \App\Services\StockAge::tone($d) }}" title="{{ __('In warehouse since :d', ['d' => $u->since_date->format('d M Y')]) }}">{{ __(':n days', ['n' => $d]) }}{{ $u->since_estimated ? '*' : '' }}</span>@else<span class="muted">-</span>@endif</td>
         <td class="mono small">{{ $u->poLine?->purchaseOrder?->number }}<div class="muted">{{ $u->supplier?->name }}</div></td>

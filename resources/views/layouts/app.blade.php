@@ -9,7 +9,7 @@
       ['quotations.index', __('Quotations'), 'file', $u->canDo('quotations.manage'), 'quotations.*'],
       ['orders.index', __('Customer orders'), 'cart', $u->canDo('orders.manage'), 'orders.*'],
       ['projects.index', __('Projects'), 'folder', $u->canDo('projects.manage') || $u->canDo('orders.manage') || $u->hasRole('project_manager'), 'projects.*'],
-      [null, __('Demo units'), 'presentation', $u->canDo('demo.manage'), null],
+      ['demo.index', __('Demo units'), 'presentation', $u->canDo('demo.manage'), 'demo.*'],
     ],
     __('Operations') => [
       ['approvals.index', __('Approvals'), 'shield', $u->canDo('approvals.decide'), 'approvals.*', $pendingApprovals],

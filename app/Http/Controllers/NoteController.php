@@ -22,6 +22,7 @@ class NoteController extends Controller
         'delivery' => [\App\Models\DeliveryOrder::class, 'delivery.manage'],
         'invoice' => [\App\Models\Invoice::class, 'invoices.manage'],
         'bast' => [\App\Models\Bast::class, 'delivery.manage'],
+        'demo' => [\App\Models\DemoLoan::class, 'demo.manage'],
         'service' => [\App\Models\ServiceContract::class, 'service.manage'],
     ];
 
