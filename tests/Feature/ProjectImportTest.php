@@ -100,6 +100,29 @@ class ProjectImportTest extends TestCase
         $this->assertSame(30, (int) $stm->paymentTerms->first()->offset_days);
         $this->assertSame('open', $stm->status);
 
+        // Imported with the wrong settings: undo, then import again with invoice 20 linked to the Sumbawa PO.
+        $stmCust = $stm->customer;
+        $inv20 = Invoice::create(['type' => 'invoice', 'number' => '20/INV-AVT/XII/2026', 'customer_id' => $stmCust->id, 'date' => '2026-12-10', 'due_date' => '2027-01-09', 'status' => 'issued', 'total' => 1]);
+        $this->actingAs($ops)->get(route('imports.row', $vale))->assertSee(__('Undo this project import'));
+        $this->actingAs($ops)->post(route('imports.undo-project', $vale))->assertSessionHasNoErrors();
+        $this->assertNull(Project::find($p->id));
+        $this->assertSame('pending', $vale->fresh()->status);
+        $this->assertDatabaseMissing('sales_orders', ['customer_po_no' => 'STM-SO26-018']);
+        $this->actingAs($ops)->post(route('imports.options', $vale), [
+            'name' => 'Vale VC rooms', 'customer' => 'PT Vale Eksplorasi Indonesia', 'end_user' => '', 'status' => 'implementation',
+            'dp_pct' => 0, 'trigger' => 'bast', 'days' => 30, 'extra_invoices' => '20/INV-AVT/XII/2026',
+            'groups' => [
+                ['po_no' => 'STM-SO26-018', 'po_date' => '2026-11-20', 'customer' => 'PT Sumbawa Timur Mining'],
+                ['po_no' => 'VEI-SO26-006', 'po_date' => '2026-11-21', 'customer' => ''],
+            ],
+            'import' => 1,
+        ])->assertSessionHasNoErrors();
+        $p = Project::where('import_file', 'PC Vale.xlsx')->firstOrFail();
+        $stm = $p->salesOrders()->where('customer_po_no', 'STM-SO26-018')->first();
+        $this->assertSame($p->id, $inv20->fresh()->project_id);
+        $this->assertSame($stm->id, $inv20->fresh()->sales_order_id);
+        $this->assertSame('open', $stm->status); // goods not delivered yet: DO still to come
+
         // 3SG: done, BAST signed, end user LAPP, DP invoice linked, local material as project cost.
         $this->actingAs($ops)->post(route('imports.confirm', $batch), ['rows' => [$tsg->id]])->assertSessionHasNoErrors();
         $p2 = Project::where('import_file', 'PC 3SG LAPP.xlsx')->firstOrFail();

@@ -1288,5 +1288,11 @@
     "Merge": "Gabungkan",
     "Merged from :name": "Digabung dari :name",
     "After importing missing invoices: connect fakturs to them and merge the customers this import created.": "Setelah invoice yang kurang diimpor: sambungkan faktur ke invoice-nya dan gabungkan customer yang dibuat oleh impor ini.",
-    "Connect to invoices again": "Sambungkan ulang ke invoice"
+    "Connect to invoices again": "Sambungkan ulang ke invoice",
+    "This project import cannot be undone.": "Impor proyek ini tidak bisa dibatalkan.",
+    "The project already has other documents (:t); change it on the project page instead.": "Proyek sudah punya dokumen lain (:t); ubah lewat halaman proyek saja.",
+    "Project import undone. Correct the settings and import again.": "Impor proyek dibatalkan. Perbaiki pengaturannya lalu impor lagi.",
+    "Related invoices (besides those named in the file)": "Invoice terkait (selain yang disebut di file)",
+    "Undo this project import? The project and its customer POs are removed so you can import again with the right settings.": "Batalkan impor proyek ini? Proyek dan PO customer-nya dihapus supaya bisa diimpor ulang dengan pengaturan yang benar.",
+    "Undo this project import": "Batalkan impor proyek ini"
 }

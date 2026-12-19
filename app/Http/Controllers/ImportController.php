@@ -185,6 +185,7 @@ class ImportController extends Controller
             'groups.*.customer' => ['nullable', 'string', 'max:250'],
             'groups.*.po_no' => ['required', 'string', 'max:100'],
             'groups.*.po_date' => ['nullable', 'date'],
+            'extra_invoices' => ['nullable', 'string', 'max:500'],
         ]);
         // Group keys are the site labels from the file; the form sends them by position.
         $keys = array_keys($row->data['options']['groups'] ?? []);
@@ -270,6 +271,15 @@ class ImportController extends Controller
         ($row->batch->kind === 'customer_po' ? app(CustomerPoFileImporter::class) : $this->importer)->restore($row);
 
         return back();
+    }
+
+    /** Project import with a wrong customer or terms: take it back while the project is still untouched. */
+    public function undoProject(Request $request, ImportRow $row, ProjectImporter $projects)
+    {
+        abort_unless($row->batch->kind === 'project', 404);
+        $projects->undo($row, $request->user());
+
+        return redirect()->route('imports.row', $row)->with('status', __('Project import undone. Correct the settings and import again.'));
     }
 
     /** Faktur batch: connect fakturs to invoices imported after it (merges customers the faktur import created). */

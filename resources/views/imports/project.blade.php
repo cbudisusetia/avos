@@ -9,7 +9,10 @@
 <div class="page-head">
   <div class="grow"><h1>{{ $d['account'] ?? '-' }}</h1><div class="sub">{{ $row->file_name }} · {{ __('AM') }}: {{ $d['am'] ?? '-' }} · {{ __('Payment terms') }}: {{ $d['terms'] ?? '-' }}</div></div>
   <div class="actions"><a class="btn" href="{{ route('imports.show', $row->batch) }}">{{ __('Back') }}</a>
-    @if(! empty($d['project_id']))<a class="btn primary" href="{{ route('projects.show', $d['project_id']) }}">{{ __('Open project') }}</a>@endif</div>
+    @if(! empty($d['project_id']))
+      <form method="POST" action="{{ route('imports.undo-project', $row) }}" style="display:inline" onsubmit="return confirm(this.dataset.msg)" data-msg="{{ __('Undo this project import? The project and its customer POs are removed so you can import again with the right settings.') }}">@csrf<button class="btn">{{ __('Undo this project import') }}</button></form>
+      <a class="btn primary" href="{{ route('projects.show', $d['project_id']) }}">{{ __('Open project') }}</a>
+    @endif</div>
 </div>
 @foreach($row->warnings ?? [] as $w)<div class="alert warning">{{ __($w) }}</div>@endforeach
 
@@ -32,6 +35,7 @@
     <x-field name="dp_pct" type="number" :label="__('Down payment %')" :value="$o['dp_pct'] ?? 0"/>
     <x-field name="trigger" type="select" :label="__('Payment due after')" :value="$o['trigger'] ?? 'do'" :options="['do' => 'DO', 'bast' => 'BAST']" required/>
     <x-field name="days" type="number" :label="__('Days after DO / BAST')" :value="$o['days'] ?? 0"/>
+    <x-field name="extra_invoices" :label="__('Related invoices (besides those named in the file)')" :value="$o['extra_invoices'] ?? ''" placeholder="20/INV-AVT/XII/2026"/>
   </div>
   <div class="table-wrap"><table class="table">
     <thead><tr><th>{{ __('Group in file') }}</th><th>{{ __('Customer PO no.') }}</th><th>{{ __('PO date') }}</th><th>{{ __('Customer for this PO') }}<div class="muted small" style="text-transform:none;font-weight:400">{{ __('empty = project customer') }}</div></th><th class="num">{{ __('Lines') }}</th><th class="num">{{ __('Total') }}</th></tr></thead>

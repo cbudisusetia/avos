@@ -129,7 +129,8 @@ class ProjectImporter
             $project->accountManagers()->sync([($am ?? $user)->id => ['share_pct' => 100]]);
 
             $terms = $this->terms($o);
-            $invoices = Invoice::where('type', 'invoice')->whereIn('number', $d['invoice_numbers'] ?? [])->get();
+            $numbers = array_merge($d['invoice_numbers'] ?? [], self::invoiceList($o['extra_invoices'] ?? ''));
+            $invoices = Invoice::where('type', 'invoice')->whereIn('number', $numbers)->get();
             $orders = collect();
             foreach ($o['groups'] as $g => $go) {
                 $lines = array_values(array_filter($d['lines'], fn ($l) => (string) ($l['group'] ?? '') === (string) $g));
@@ -171,7 +172,9 @@ class ProjectImporter
                 }
             }
             foreach ($invoices as $inv) {
-                $inv->update(['project_id' => $project->id, 'sales_order_id' => $inv->sales_order_id ?? $orders->first()?->id]);
+                // The customer PO billed to the same customer as the invoice, else the first one.
+                $order = $orders->firstWhere('customer_id', $inv->customer_id) ?? $orders->first();
+                $inv->update(['project_id' => $project->id, 'sales_order_id' => $inv->sales_order_id ?? $order?->id]);
             }
 
             $data = $row->data;
@@ -181,6 +184,56 @@ class ProjectImporter
             AuditLog::record('project_imported', $project, null, ['file' => $row->file_name], 'Project costing import');
 
             return $project;
+        });
+    }
+
+    /** "20/INV-AVT/XII/2026, 21/INV-AVT/XII/2026" typed by the user. */
+    public static function invoiceList(string $text): array
+    {
+        preg_match_all('#\d{1,3}/INV-AVT/[IVXLC]+/\d{4}(?:-[B-Z])?#i', $text, $m);
+
+        return array_values(array_unique(array_map(fn ($n) => preg_replace_callback('#^(\d)/#', fn ($x) => '0'.$x[1].'/', strtoupper($n)), $m[0])));
+    }
+
+    /**
+     * Take back a project import (wrong customer or terms) while nothing has happened on it yet:
+     * no DO, BAST, supplier PO, stock, demo or other document. The file goes back to "to check".
+     */
+    public function undo(ImportRow $row, User $user): void
+    {
+        $project = Project::find($row->data['project_id'] ?? 0);
+        if ($row->status !== 'imported' || ! $project) {
+            throw ValidationException::withMessages(['row' => __('This project import cannot be undone.')]);
+        }
+        $linked = $row->data['linked_invoices'] ?? [];
+        $own = ['sales_orders', 'invoices', 'project_sales', 'cost_lines', 'project_fees'];
+        foreach (\Illuminate\Support\Facades\Schema::getTableListing() as $table) {
+            $table = str_contains($table, '.') ? substr($table, strrpos($table, '.') + 1) : $table;
+            if (! in_array($table, $own, true) && \Illuminate\Support\Facades\Schema::hasColumn($table, 'project_id') && DB::table($table)->where('project_id', $project->id)->exists()) {
+                throw ValidationException::withMessages(['row' => __('The project already has other documents (:t); change it on the project page instead.', ['t' => $table])]);
+            }
+        }
+        if (Invoice::where('project_id', $project->id)->whereNotIn('number', $linked)->exists()) {
+            throw ValidationException::withMessages(['row' => __('The project already has other documents (:t); change it on the project page instead.', ['t' => 'invoices'])]);
+        }
+
+        DB::transaction(function () use ($row, $project, $user) {
+            $orderIds = $project->salesOrders()->pluck('id');
+            Invoice::where('project_id', $project->id)->update(['project_id' => null]);
+            Invoice::whereIn('sales_order_id', $orderIds)->update(['sales_order_id' => null]);
+            foreach ($project->salesOrders as $order) {
+                $order->paymentTerms()->delete();
+                $order->lines()->delete();
+                $order->delete();
+            }
+            $project->costLines()->delete();
+            $project->fees()->delete();
+            $project->accountManagers()->detach();
+            AuditLog::record('project_import_undone', $project, $project->toArray(), null, 'Project import undone: '.$row->file_name);
+            $project->delete();
+            $data = $row->data;
+            unset($data['project_id'], $data['linked_invoices']);
+            $row->update(['status' => 'pending', 'decided_by' => $user->id, 'data' => $data]);
         });
     }
 
