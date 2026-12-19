@@ -65,6 +65,63 @@ Artisan::command('avos:import-customer-pos {dir} {--user=admin : username that d
     $this->info('Batch #'.$batch->id.': '.$batch->rows()->count().' files, '.$batch->rows()->whereNull('reason')->count().' matched. Check them in Data import.');
 })->purpose('Read customer PO copies (PDF/JPG) from a folder and match them to orders/invoices');
 
+// First installation on the server (cPanel Terminal): writes .env, creates the tables and base data,
+// optionally creates users from a CSV, then caches config/routes/views. Safe to run again (keeps APP_KEY).
+Artisan::command('avos:install {--users= : CSV file with users (see avos:users)}', function () {
+    $envFile = base_path('.env');
+    $old = file_exists($envFile) ? (\Dotenv\Dotenv::parse(file_get_contents($envFile)) ?: []) : [];
+    $this->info('AVOS installation. Press Enter to keep the value in [brackets].');
+    $url = $this->ask('Web address', $old['APP_URL'] ?? 'https://avos.avitek.co.id');
+    $db = $this->ask('MySQL database name', $old['DB_DATABASE'] ?? 'avit2814_avos');
+    $dbUser = $this->ask('MySQL user', $old['DB_USERNAME'] ?? 'avit2814_avos');
+    $dbPass = $this->secret('MySQL password'.(isset($old['DB_PASSWORD']) ? ' (Enter = keep)' : '')) ?: ($old['DB_PASSWORD'] ?? '');
+    $mailUser = $this->ask('Sender mailbox for reminders', $old['MAIL_USERNAME'] ?? 'avos@avitek.co.id');
+    $mailPass = $this->secret('Mailbox password (Enter = '.(isset($old['MAIL_PASSWORD']) ? 'keep' : 'no email for now').')') ?: ($old['MAIL_PASSWORD'] ?? '');
+    $mailHost = $this->ask('Mail server (SMTP)', $old['MAIL_HOST'] ?? 'mail.avitek.co.id');
+
+    try {
+        new PDO('mysql:host=localhost;dbname='.$db, $dbUser, $dbPass);
+    } catch (\Throwable $e) {
+        $this->error('Cannot connect to MySQL: '.$e->getMessage());
+
+        return 1;
+    }
+    $q = fn ($v) => '"'.addcslashes((string) $v, "\"\\\$").'"';
+    $vars = [
+        'APP_NAME' => 'AVOS', 'APP_ENV' => 'production', 'APP_KEY' => $old['APP_KEY'] ?? 'base64:'.base64_encode(random_bytes(32)),
+        'APP_DEBUG' => 'false', 'APP_URL' => $url, 'APP_LOCALE' => 'id', 'APP_FALLBACK_LOCALE' => 'en', 'APP_FAKER_LOCALE' => 'id_ID',
+        'LOG_CHANNEL' => 'daily', 'LOG_LEVEL' => 'warning',
+        'DB_CONNECTION' => 'mysql', 'DB_HOST' => 'localhost', 'DB_PORT' => '3306', 'DB_DATABASE' => $db, 'DB_USERNAME' => $dbUser, 'DB_PASSWORD' => $q($dbPass),
+        'SESSION_DRIVER' => 'database', 'SESSION_LIFETIME' => '480', 'SESSION_SECURE_COOKIE' => 'true',
+        'CACHE_STORE' => 'database', 'QUEUE_CONNECTION' => 'sync', 'FILESYSTEM_DISK' => 'local',
+        'MAIL_MAILER' => $mailPass !== '' ? 'smtp' : 'log', 'MAIL_SCHEME' => 'smtps', 'MAIL_HOST' => $mailHost, 'MAIL_PORT' => '465',
+        'MAIL_USERNAME' => $mailUser, 'MAIL_PASSWORD' => $q($mailPass), 'MAIL_FROM_ADDRESS' => $mailUser, 'MAIL_FROM_NAME' => 'AVOS',
+        'WHATSAPP_DRIVER' => $old['WHATSAPP_DRIVER'] ?? 'log', 'WHATSAPP_TOKEN' => $q($old['WHATSAPP_TOKEN'] ?? ''), 'WHATSAPP_PHONE_NUMBER_ID' => $old['WHATSAPP_PHONE_NUMBER_ID'] ?? '',
+        'AVOS_REQUIRE_2FA_SUPERUSER' => $old['AVOS_REQUIRE_2FA_SUPERUSER'] ?? 'true',
+    ];
+    file_put_contents($envFile, collect($vars)->map(fn ($v, $k) => "$k=$v")->implode("\n")."\n");
+    @chmod($envFile, 0600);
+    $this->info('.env written.');
+
+    // Run the rest in a fresh PHP process so the new .env is used.
+    $run = function (array $args) {
+        $p = new \Symfony\Component\Process\Process(array_merge([PHP_BINARY, base_path('artisan')], $args, ['--no-interaction']), base_path(), null, null, 600);
+        $p->run(fn ($t, $out) => $this->getOutput()->write($out));
+        if (! $p->isSuccessful()) {
+            throw new RuntimeException('Step failed: artisan '.implode(' ', $args));
+        }
+    };
+    $run(['config:clear']);
+    $run(['migrate', '--force', '--seed']);
+    if ($csv = $this->option('users')) {
+        $run(['avos:users', $csv]);
+    }
+    $run(['optimize']);
+    $this->newLine();
+    $this->info('Done. Cron job (every minute) in cPanel > Cron Jobs:');
+    $this->line(PHP_BINARY.' '.base_path('artisan').' schedule:run >> /dev/null 2>&1');
+})->purpose('Install or update AVOS settings on the server');
+
 // Create or update users from a CSV: name,username,email,roles (separated by ;),commission_pct.
 // New users get a temporary password (printed once) that must be changed at first sign-in. No email is sent.
 Artisan::command('avos:users {csv}', function () {
