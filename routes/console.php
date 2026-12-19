@@ -10,7 +10,8 @@ Artisan::command('avos:reminders', function (ReminderService $reminders) {
 })->purpose('Send the daily AVOS reminders (invoices, supplier dues, ETA, warranty, visits, bukti potong)');
 
 // cPanel cron runs "php artisan schedule:run" every minute.
-Schedule::command('avos:reminders')->dailyAt('08:00')->timezone('Asia/Jakarta')->withoutOverlapping();
+// Run in-process: Rumahweb disables proc_open, so Schedule::command (which spawns a PHP process) fails there.
+Schedule::call(fn () => Artisan::call('avos:reminders'))->name('avos:reminders')->dailyAt('08:00')->timezone('Asia/Jakarta')->withoutOverlapping();
 
 // Read a folder of supplier PO Excel files into an import batch (then check it in Data import).
 Artisan::command('avos:import-pos {dir} {--user=admin : username that does the import} {--confirm : import every clean row as history right away}', function (\App\Services\Import\SupplierPoImporter $importer) {
@@ -103,20 +104,26 @@ Artisan::command('avos:install {--users= : CSV file with users (see avos:users)}
     @chmod($envFile, 0600);
     $this->info('.env written.');
 
-    // Run the rest in a fresh PHP process so the new .env is used.
-    $run = function (array $args) {
-        $p = new \Symfony\Component\Process\Process(array_merge([PHP_BINARY, base_path('artisan')], $args, ['--no-interaction']), base_path(), null, null, 600);
-        $p->run(fn ($t, $out) => $this->getOutput()->write($out));
-        if (! $p->isSuccessful()) {
-            throw new RuntimeException('Step failed: artisan '.implode(' ', $args));
+    // Run the rest in this process (Rumahweb disables proc_open): point the
+    // running config at the new database, then call the steps directly.
+    config([
+        'app.key' => $vars['APP_KEY'], 'database.default' => 'mysql',
+        'database.connections.mysql.host' => 'localhost', 'database.connections.mysql.port' => '3306',
+        'database.connections.mysql.database' => $db, 'database.connections.mysql.username' => $dbUser,
+        'database.connections.mysql.password' => $dbPass,
+    ]);
+    \Illuminate\Support\Facades\DB::purge('mysql');
+    $run = function (string $command, array $args = []) {
+        if ($this->call($command, $args + ['--no-interaction' => true]) !== 0) {
+            throw new RuntimeException('Step failed: artisan '.$command);
         }
     };
-    $run(['config:clear']);
-    $run(['migrate', '--force', '--seed']);
+    $run('config:clear');
+    $run('migrate', ['--force' => true, '--seed' => true]);
     if ($csv = $this->option('users')) {
-        $run(['avos:users', $csv]);
+        $run('avos:users', ['csv' => $csv]);
     }
-    $run(['optimize']);
+    $run('optimize');
     $this->newLine();
     $this->info('Done. Cron job (every minute) in cPanel > Cron Jobs:');
     $this->line(PHP_BINARY.' '.base_path('artisan').' schedule:run >> /dev/null 2>&1');
