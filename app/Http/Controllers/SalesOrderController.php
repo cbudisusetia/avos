@@ -51,7 +51,9 @@ class SalesOrderController extends Controller
         $data = $request->validate([
             'quotation_id' => ['nullable', 'exists:quotations,id'],
             'customer_id' => ['required', 'exists:customers,id'],
-            'site_id' => ['nullable', 'exists:customer_sites,id'],
+            'site_id' => ['nullable', 'string'],
+            'new_site_name' => ['nullable', 'required_if:site_id,new', 'string', 'max:255'],
+            'new_site_address' => ['nullable', 'required_if:site_id,new', 'string', 'max:1000'],
             'end_user_id' => ['nullable', 'exists:customers,id', 'different:customer_id'],
             'customer_po_no' => ['required', 'string', 'max:100'],
             'customer_po_date' => ['required', 'date'],
@@ -90,6 +92,7 @@ class SalesOrderController extends Controller
             $data['customer_id'] = $q->customer_id;
             abort_unless(in_array($q->status, ['approved', 'sent'], true), 422, __('Only an approved quotation can become an order.'));
         }
+        \App\Models\CustomerSite::resolveFromForm($data);
 
         $order = $this->sales->createOrder(collect($data)->except(['lines', 'pterms', 'po_file'])->all(), $q, $data['lines'] ?? [], $q ? [] : $terms, $request->user());
 

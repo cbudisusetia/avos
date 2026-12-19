@@ -16,7 +16,7 @@
   <div class="card"><div class="card-head"><h2>{{ __('Customer PO') }}</h2></div><div class="card-body form-grid">
     @unless($quotation)<x-field name="customer_id" type="select" :label="__('Customer')" :value="$customerId" required :options="$customers->pluck('name', 'id')"/>@endunless
     <x-field name="end_user_id" type="select" :label="__('End user (if the customer is a reseller or contractor)')" :options="$customers->pluck('name', 'id')"/>
-    <x-field name="site_id" type="select" :label="__('Deliver to site')" :value="$quotation?->site_id" :options="$customers->flatMap(fn ($c) => $c->sites->mapWithKeys(fn ($s) => [$s->id => $c->code.' · '.$s->name]))"/>
+    @include('partials.site-select', ['current' => $quotation?->site_id, 'filterBy' => $quotation ? '' : '#f_customer_id', 'label' => __('Deliver to site'), 'onlyCustomer' => $quotation?->customer_id])
     <x-field name="customer_po_no" :label="__('Customer PO number')" required/>
     <x-field name="customer_po_date" type="date" :label="__('Customer PO date')" :value="now()->toDateString()" required/>
     <x-field name="po_file" type="file" :label="__('Customer PO file (PDF/photo)')"/>

@@ -1294,5 +1294,11 @@
     "Project import undone. Correct the settings and import again.": "Impor proyek dibatalkan. Perbaiki pengaturannya lalu impor lagi.",
     "Related invoices (besides those named in the file)": "Invoice terkait (selain yang disebut di file)",
     "Undo this project import? The project and its customer POs are removed so you can import again with the right settings.": "Batalkan impor proyek ini? Proyek dan PO customer-nya dihapus supaya bisa diimpor ulang dengan pengaturan yang benar.",
-    "Undo this project import": "Batalkan impor proyek ini"
+    "Undo this project import": "Batalkan impor proyek ini",
+    "New delivery site": "Lokasi kirim baru",
+    "Delivery sites of the chosen customer. Pick \"+ New delivery site\" to add one here.": "Lokasi kirim milik customer yang dipilih. Pilih \"+ Lokasi kirim baru\" untuk menambah langsung di sini.",
+    "New site name": "Nama lokasi baru",
+    "e.g. Bali office": "mis. Bali office",
+    "New site address": "Alamat lokasi baru",
+    "This delivery site belongs to another customer.": "Lokasi kirim ini milik customer lain."
 }

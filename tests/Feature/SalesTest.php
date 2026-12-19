@@ -135,6 +135,21 @@ class SalesTest extends TestCase
         $this->assertEquals(333000, $o->total);
     }
 
+    public function test_order_can_add_a_new_delivery_site_and_rejects_other_customers_site(): void
+    {
+        $ops = $this->userWithRoles(['operations']);
+        $other = \App\Models\Customer::create(['code' => 'OTH', 'name' => 'Other']);
+        $foreign = $other->sites()->create(['name' => 'HQ', 'address' => 'Somewhere']);
+        $base = ['customer_id' => $this->customer->id, 'customer_po_date' => '2026-12-18', 'kind' => 'simple',
+            'lines' => [['item_group' => 'product', 'description' => 'Cable', 'qty' => 1, 'unit_price' => 1000]]];
+        $this->actingAs($ops)->get('/orders/create')->assertOk()->assertSee(__('New delivery site'));
+        $this->actingAs($ops)->post('/orders', $base + ['customer_po_no' => 'PO-S1', 'site_id' => $foreign->id])->assertSessionHasErrors('site_id');
+        $this->actingAs($ops)->post('/orders', $base + ['customer_po_no' => 'PO-S2', 'site_id' => 'new', 'new_site_name' => 'Bali office', 'new_site_address' => 'Jl. Bali 1'])->assertRedirect();
+        $o = SalesOrder::where('customer_po_no', 'PO-S2')->first();
+        $this->assertSame('Bali office', $o->site->name);
+        $this->assertSame($this->customer->id, $o->site->customer_id);
+    }
+
     public function test_overdue_customer_needs_superuser_override(): void
     {
         $sales = $this->userWithRoles(['sales']);

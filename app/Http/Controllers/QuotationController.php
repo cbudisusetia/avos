@@ -164,7 +164,7 @@ class QuotationController extends Controller
     {
         $data = $request->validate([
             'customer_id' => ['required', 'exists:customers,id'],
-            'site_id' => ['nullable', 'exists:customer_sites,id'],
+            ...\App\Models\CustomerSite::FORM_RULES,
             'attention' => ['nullable', 'string', 'max:255'],
             'subject' => ['nullable', 'string', 'max:255'],
             'sales_user_id' => ['nullable', 'exists:users,id'],
@@ -191,6 +191,7 @@ class QuotationController extends Controller
             'pterms.*.offset_days' => ['nullable', 'integer', 'min:0', 'max:365'],
             'pterms.*.is_down_payment' => ['nullable', 'boolean'],
         ]);
+        \App\Models\CustomerSite::resolveFromForm($data);
         $user = $request->user();
         if (! $user->isSuperuser() || empty($data['sales_user_id'])) {
             $data['sales_user_id'] = $user->hasRole('sales') ? $user->id : ($data['sales_user_id'] ?? $user->id);

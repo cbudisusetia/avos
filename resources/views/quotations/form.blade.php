@@ -10,7 +10,7 @@
   @csrf @if($q->exists) @method('PUT') @endif
   <div class="card"><div class="card-body form-grid">
     <x-field name="customer_id" type="select" :label="__('Customer')" :value="$q->customer_id" required :options="$customers->pluck('name', 'id')"/>
-    <x-field name="site_id" type="select" :label="__('Site')" :value="$q->site_id" :options="$customers->flatMap(fn ($c) => $c->sites->mapWithKeys(fn ($s) => [$s->id => $c->code.' · '.$s->name]))"/>
+    @include('partials.site-select', ['current' => $q->site_id, 'filterBy' => '#f_customer_id', 'label' => __('Site')])
     <x-field name="attention" :label="__('Attention (PIC)')" :value="$q->attention"/>
     <x-field name="subject" :label="__('Subject')" :value="$q->subject" placeholder="Meeting room video conferencing"/>
     <x-field name="date" type="date" :label="__('Date')" :value="$q->date?->toDateString() ?? $q->date" required/>

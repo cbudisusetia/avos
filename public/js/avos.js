@@ -133,3 +133,26 @@ document.addEventListener('change', function (e) {
     document.querySelectorAll('input[type=checkbox][name="' + group + '[]"]').forEach(function (b) { b.checked = e.target.checked; });
   }
 });
+
+// Select whose options belong to the value of another select (data-filter-by), e.g. delivery sites per customer.
+(function () {
+  document.querySelectorAll('select[data-filter-by]').forEach(function (sel) {
+    var parent = sel.dataset.filterBy ? document.querySelector(sel.dataset.filterBy) : null;
+    function apply() {
+      if (!parent) return;
+      sel.querySelectorAll('option[data-parent]').forEach(function (o) {
+        var show = o.dataset.parent === parent.value;
+        o.hidden = !show; o.disabled = !show;
+        if (!show && o.selected) sel.value = '';
+      });
+    }
+    if (parent) parent.addEventListener('change', apply);
+    apply();
+  });
+  document.querySelectorAll('select[data-toggle-new]').forEach(function (sel) {
+    var box = document.querySelector(sel.dataset.toggleNew);
+    function apply() { if (box) box.hidden = sel.value !== 'new'; }
+    sel.addEventListener('change', apply);
+    apply();
+  });
+})();
