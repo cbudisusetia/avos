@@ -14,7 +14,7 @@ class User extends Authenticatable
 
     protected $fillable = [
         'name', 'username', 'email', 'whatsapp', 'locale', 'password', 'is_active',
-        'must_change_password', 'commission_pct',
+        'must_change_password', 'commission_pct', 'notify_email', 'notify_whatsapp',
     ];
 
     protected $hidden = ['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'];
@@ -25,6 +25,8 @@ class User extends Authenticatable
             'password' => 'hashed',
             'is_active' => 'boolean',
             'must_change_password' => 'boolean',
+            'notify_email' => 'boolean',
+            'notify_whatsapp' => 'boolean',
             'commission_pct' => 'decimal:2',
             'locked_until' => 'datetime',
             'last_login_at' => 'datetime',

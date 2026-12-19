@@ -52,7 +52,7 @@ class ReminderService
             }
             $count += count($fresh);
             usort($fresh, fn ($a, $b) => $b['urgent'] <=> $a['urgent']);
-            if ($emailOn && $user->email) {
+            if ($emailOn && $user->notify_email && $user->email) {
                 try {
                     app()->setLocale($user->locale ?: config('app.locale'));
                     Mail::to($user->email)->send(new ReminderMail($user->name, $fresh));
@@ -64,7 +64,7 @@ class ReminderService
             foreach ($fresh as $it) {
                 $this->log($it, 'email', $user);
             }
-            if ($waOn && $user->whatsapp && $this->firstTime(['type' => 'daily_digest', 'model' => $user, 'stage' => $today->toDateString()], 'whatsapp', $user)) {
+            if ($waOn && $user->notify_whatsapp && $user->whatsapp && $this->firstTime(['type' => 'daily_digest', 'model' => $user, 'stage' => $today->toDateString()], 'whatsapp', $user)) {
                 $first = $fresh[0];
                 $ok = $this->whatsapp->sendTemplate($user->whatsapp, Setting::get('whatsapp_template_digest', 'avos_daily_reminder'), [
                     $user->name, count($fresh), \Illuminate\Support\Str::limit($first['label'].': '.$first['title'], 120), route('dashboard'),

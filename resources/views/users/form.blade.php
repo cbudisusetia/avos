@@ -16,6 +16,8 @@
       <x-field name="password" type="text" :label="__('Temporary password')" :hint="__('Leave empty to generate one. The user must change it at first sign-in.')" autocomplete="off"/>
       <div class="field" style="align-self:end"><x-check name="send_link" :label="__('Email a set-password link instead')"/></div>
     @endunless
+    <div class="field full"><x-check name="notify_email" :label="__('Send daily reminder email')" :checked="$user->notify_email"/> <x-check name="notify_whatsapp" :label="__('Send daily WhatsApp summary (when WhatsApp is set up)')" :checked="$user->notify_whatsapp"/>
+      <div class="muted small">{{ __('Off by default. Reminders always show on the dashboard in AVOS.') }}</div></div>
     <div class="field full"><x-check name="is_active" :label="__('Active (can sign in)')" :checked="$user->is_active"/></div>
   </div></div>
   <div class="card"><div class="card-head"><h2>{{ __('Roles') }}</h2><span class="muted small">{{ __('A user can hold more than one role and gets the rights of each.') }}</span></div><div class="card-body">

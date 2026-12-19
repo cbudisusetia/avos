@@ -51,3 +51,26 @@ Artisan::command('avos:import-invoices {dir} {--user=admin : username that does 
     $batch = $importer->stage($files, $user, 'folder '.basename($this->argument('dir')));
     $this->info('Batch #'.$batch->id.': '.json_encode($batch->rows()->selectRaw('status, count(*) c')->groupBy('status')->pluck('c', 'status')));
 })->purpose('Read customer invoice Excel files from a folder for import');
+
+// Create or update users from a CSV: name,username,email,roles (separated by ;),commission_pct.
+// New users get a temporary password (printed once) that must be changed at first sign-in. No email is sent.
+Artisan::command('avos:users {csv}', function () {
+    $fh = fopen($this->argument('csv'), 'r');
+    $head = array_map(fn ($h) => strtolower(trim($h)), fgetcsv($fh));
+    while (($row = fgetcsv($fh)) !== false) {
+        if (! array_filter($row)) {
+            continue;
+        }
+        $r = array_combine($head, array_map('trim', array_pad($row, count($head), '')));
+        $roles = \App\Models\Role::whereIn('code', array_map('trim', explode(';', $r['roles'])))->pluck('id');
+        $user = \App\Models\User::where('username', $r['username'])->orWhere('email', $r['email'])->first();
+        $password = null;
+        if (! $user) {
+            $password = \Illuminate\Support\Str::password(10, symbols: false);
+            $user = new \App\Models\User(['password' => $password, 'must_change_password' => true, 'is_active' => true, 'locale' => 'id']);
+        }
+        $user->fill(['name' => $r['name'], 'username' => $r['username'], 'email' => $r['email'] ?: null, 'commission_pct' => (float) ($r['commission_pct'] ?? 0)])->save();
+        $user->roles()->sync($roles);
+        $this->line(sprintf('%-10s %-28s %s', $user->username, implode(',', $user->roles()->pluck('code')->all()), $password ? 'temporary password: '.$password : 'updated'));
+    }
+})->purpose('Create or update AVOS users from a CSV file');

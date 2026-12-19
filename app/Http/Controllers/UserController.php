@@ -113,6 +113,8 @@ class UserController extends Controller
             'password' => ['nullable', 'string', 'min:'.(int) Setting::get('password_min_length', 6)],
         ]);
         $data['is_active'] = $request->boolean('is_active');
+        $data['notify_email'] = $request->boolean('notify_email');
+        $data['notify_whatsapp'] = $request->boolean('notify_whatsapp');
         $data['commission_pct'] ??= 0;
 
         return $data;

@@ -37,7 +37,7 @@ class Phase4Test extends TestCase
 
     private function invoice(array $attrs = []): Invoice
     {
-        $sales = $attrs['sales'] ?? $this->userWithRoles(['sales'], ['email' => 'sales@example.test']);
+        $sales = $attrs['sales'] ?? $this->userWithRoles(['sales'], ['email' => 'sales@example.test', 'notify_email' => true]);
         unset($attrs['sales']);
         $so = SalesOrder::create(['customer_po_no' => 'PO-'.uniqid(), 'customer_po_date' => '2026-12-01', 'customer_id' => $this->customer->id, 'sales_user_id' => $sales->id]);
 
@@ -49,7 +49,7 @@ class Phase4Test extends TestCase
     public function test_daily_reminders_email_once_per_stage(): void
     {
         Mail::fake();
-        $ops = $this->userWithRoles(['operations'], ['email' => 'ops@example.test']);
+        $ops = $this->userWithRoles(['operations'], ['email' => 'ops@example.test', 'notify_email' => true]);
         $inv = $this->invoice(['due_date' => '2026-12-11']); // 7 days overdue on 18 Dec
         $supplier = Supplier::create(['code' => 'S1', 'name' => 'Distributor']);
         SupplierInvoice::create(['supplier_id' => $supplier->id, 'number' => 'SI-1', 'date' => '2026-12-01', 'due_date' => '2026-12-21', 'subtotal' => 1000000, 'total' => 1110000]);
@@ -72,7 +72,7 @@ class Phase4Test extends TestCase
         Http::fake(['graph.facebook.com/*' => Http::response(['messages' => [['id' => 'wamid.1']]])]);
         config(['avos.whatsapp' => ['driver' => 'cloud_api', 'token' => 'T', 'phone_number_id' => '123', 'api_version' => 'v23.0', 'language' => 'id']]);
         Setting::put('reminders_whatsapp_enabled', 1);
-        $this->userWithRoles(['operations'], ['email' => 'ops@example.test', 'whatsapp' => '0812-3456-7890']);
+        $this->userWithRoles(['operations'], ['email' => 'ops@example.test', 'whatsapp' => '0812-3456-7890', 'notify_whatsapp' => true]);
         $this->invoice(['due_date' => '2026-12-18']);
 
         $r = app(ReminderService::class)->run(Carbon::parse('2026-12-18'));
