@@ -11,7 +11,7 @@
 @endphp
 <div class="page-head">
   <div class="grow"><h1>{{ __('Import #:id', ['id' => $batch->id]) }}</h1><div class="sub">{{ $fak ? __('Faktur Pajak from Coretax') : ($prj ? __('Running projects from Project Costing files') : ($inv ? __('Customer invoices from Excel') : __('Supplier POs from Excel'))) }} · {{ $batch->created_at->format('d M Y H:i') }} · {{ $batch->creator?->name }}</div></div>
-  <div class="actions"><a class="btn" href="{{ route('imports.index') }}">{{ __('All imports') }}</a></div>
+  <div class="actions">@if($fak && ($counts['imported'] ?? 0))<form method="POST" action="{{ route('imports.relink', $batch) }}" style="display:inline" title="{{ __('After importing missing invoices: connect fakturs to them and merge the customers this import created.') }}">@csrf<button class="btn">{{ __('Connect to invoices again') }}</button></form>@endif <a class="btn" href="{{ route('imports.index') }}">{{ __('All imports') }}</a></div>
 </div>
 <div class="card">
   <div class="card-head"><div class="filters grow">

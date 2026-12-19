@@ -52,4 +52,14 @@
   </div>
 </div>
 @include('partials.notes', ['model' => $customer, 'type' => 'customer'])
+@can('customers.merge')
+<div class="card"><div class="card-body"><details class="panel"><summary>{{ __('Merge duplicate customer') }}</summary>
+  <p class="muted small">{{ __('Use this when this customer is a duplicate of another one. All quotations, orders, invoices, payments, projects and files move to the chosen customer, its empty tax and contact fields are filled from this one, and this customer is removed.') }}</p>
+  <form method="POST" action="{{ route('customers.merge', $customer) }}" class="inline-form" style="display:flex;gap:8px;align-items:end" onsubmit="return confirm(this.dataset.msg)" data-msg="{{ __('Merge :name into the chosen customer? This cannot be undone.', ['name' => $customer->name]) }}">@csrf
+    <div class="field grow"><label for="merge-into">{{ __('Move everything to') }}</label>
+      <select id="merge-into" name="into" required><option value="">-</option>@foreach(\App\Models\Customer::whereKeyNot($customer->id)->orderBy('name')->get(['id', 'name', 'npwp']) as $c)<option value="{{ $c->id }}">{{ $c->name }}@if($c->npwp) · {{ $c->npwp }}@endif</option>@endforeach</select></div>
+    <button class="btn">{{ __('Merge') }}</button>
+  </form>
+</details></div></div>
+@endcan
 @endsection

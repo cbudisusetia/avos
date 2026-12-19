@@ -107,4 +107,13 @@ class CustomerController extends Controller
     {
         return User::active()->withRole('sales')->orderBy('name')->get();
     }
+
+    /** Superuser: this customer is a duplicate of another one; move everything there and remove it. */
+    public function merge(Request $request, Customer $customer, \App\Services\CustomerMerger $merger)
+    {
+        $data = $request->validate(['into' => ['required', 'integer', 'exists:customers,id', Rule::notIn([$customer->id])]]);
+        $keep = $merger->merge($customer, Customer::findOrFail($data['into']));
+
+        return redirect()->route('customers.show', $keep)->with('status', __(':name merged into this customer.', ['name' => $customer->name]));
+    }
 }

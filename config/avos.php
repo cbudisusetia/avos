@@ -69,6 +69,7 @@ return [
         'customers.view' => ['operations', 'sales', 'project_manager'],
         'customers.manage' => ['operations', 'sales'],
         'customers.tax' => ['operations'],
+        'customers.merge' => [], // superuser only
         'suppliers.view' => ['operations', 'sales'],
         'suppliers.manage' => ['operations'],
         'products.view' => ['operations', 'sales', 'warehouse', 'project_manager'],

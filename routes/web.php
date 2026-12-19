@@ -100,6 +100,7 @@ Route::middleware('auth')->group(function () {
         Route::post('customers', [CustomerController::class, 'store'])->name('customers.store');
         Route::get('customers/{customer}/edit', [CustomerController::class, 'edit'])->name('customers.edit');
         Route::put('customers/{customer}', [CustomerController::class, 'update'])->name('customers.update');
+        Route::post('customers/{customer}/merge', [CustomerController::class, 'merge'])->withoutMiddleware('can:customers.manage')->middleware('can:customers.merge')->name('customers.merge');
         Route::post('customers/{customer}/sites', [CustomerController::class, 'storeSite'])->name('customers.sites.store');
         Route::put('customers/{customer}/sites/{site}', [CustomerController::class, 'updateSite'])->name('customers.sites.update');
     });
@@ -140,6 +141,7 @@ Route::middleware('auth')->group(function () {
         Route::get('imports/{batch}', [ImportController::class, 'show'])->name('imports.show');
         Route::delete('imports/{batch}', [ImportController::class, 'destroy'])->name('imports.destroy');
         Route::post('imports/{batch}/confirm', [ImportController::class, 'confirm'])->name('imports.confirm');
+        Route::post('imports/{batch}/relink', [ImportController::class, 'relink'])->name('imports.relink');
         Route::post('imports/{batch}/rematch', [ImportController::class, 'rematch'])->name('imports.rematch');
         Route::get('imports/rows/{row}', [ImportController::class, 'row'])->name('imports.row');
         Route::post('imports/rows/{row}/options', [ImportController::class, 'options'])->name('imports.options');

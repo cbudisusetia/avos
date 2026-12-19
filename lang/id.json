@@ -1278,5 +1278,15 @@
     "No free suffix left for this number.": "Tidak ada akhiran tersisa untuk nomor ini.",
     "The number was used twice by mistake: keep this document too, with a -B suffix.": "Nomor pernah terpakai dua kali: tetap simpan dokumen ini dengan akhiran -B.",
     "Faktur Pajak from Coretax (PDF or Excel list)": "Faktur Pajak dari Coretax (PDF atau daftar Excel)",
-    "Faktur Pajak from Coretax": "Faktur Pajak dari Coretax"
+    "Faktur Pajak from Coretax": "Faktur Pajak dari Coretax",
+    ":n faktur(s) connected to their invoice, :m duplicate customer(s) merged.": ":n faktur tersambung ke invoice-nya, :m customer dobel digabung.",
+    ":name merged into this customer.": ":name digabung ke customer ini.",
+    "Merge duplicate customer": "Gabungkan customer dobel",
+    "Use this when this customer is a duplicate of another one. All quotations, orders, invoices, payments, projects and files move to the chosen customer, its empty tax and contact fields are filled from this one, and this customer is removed.": "Pakai ini kalau customer ini dobel dengan customer lain. Semua penawaran, PO, invoice, pembayaran, proyek dan file pindah ke customer yang dipilih, data pajak dan kontak yang masih kosong di sana diisi dari customer ini, lalu customer ini dihapus.",
+    "Merge :name into the chosen customer? This cannot be undone.": "Gabungkan :name ke customer yang dipilih? Tidak bisa dibatalkan.",
+    "Move everything to": "Pindahkan semua ke",
+    "Merge": "Gabungkan",
+    "Merged from :name": "Digabung dari :name",
+    "After importing missing invoices: connect fakturs to them and merge the customers this import created.": "Setelah invoice yang kurang diimpor: sambungkan faktur ke invoice-nya dan gabungkan customer yang dibuat oleh impor ini.",
+    "Connect to invoices again": "Sambungkan ulang ke invoice"
 }

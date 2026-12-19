@@ -272,6 +272,15 @@ class ImportController extends Controller
         return back();
     }
 
+    /** Faktur batch: connect fakturs to invoices imported after it (merges customers the faktur import created). */
+    public function relink(Request $request, ImportBatch $batch)
+    {
+        abort_unless($batch->kind === 'faktur', 404);
+        $r = app(\App\Services\Import\FakturImporter::class)->relink($batch, $request->user());
+
+        return back()->with('status', __(':n faktur(s) connected to their invoice, :m duplicate customer(s) merged.', ['n' => $r['linked'], 'm' => $r['merged']]));
+    }
+
     /** Customer PO copies: match again (after the invoice import) or with a PO number typed by the user. */
     public function rematch(Request $request, ImportBatch $batch)
     {

@@ -193,4 +193,45 @@ class FakturImporter
             $row->update(['status' => 'imported', 'decided_by' => $user->id, 'data' => $data]);
         });
     }
+
+    /**
+     * After missing invoices were imported: connect imported fakturs that had no invoice yet.
+     * A customer that the faktur import created for it is merged into the invoice's customer.
+     *
+     * @return array{linked:int, merged:int}
+     */
+    public function relink(ImportBatch $batch, User $user): array
+    {
+        $linked = $merged = 0;
+        $merger = app(\App\Services\CustomerMerger::class);
+        foreach ($batch->rows()->where('status', 'imported')->get() as $row) {
+            $d = $row->data;
+            if (! empty($d['invoice_id']) || empty($d['invoice_number'])) {
+                continue;
+            }
+            $m = $this->match($d);
+            if (! $m['invoice_id'] || ! ($inv = Invoice::find($m['invoice_id']))) {
+                continue;
+            }
+            DB::transaction(function () use ($row, $d, $inv, $merger, &$linked, &$merged) {
+                $inv->update(['faktur_no' => $d['faktur_no'], 'faktur_code' => $d['faktur_code'], 'faktur_date' => $d['date'] ?? null,
+                    'faktur_exported_at' => $inv->faktur_exported_at ?? now()]);
+                $old = ! empty($d['customer_id']) ? Customer::find($d['customer_id']) : null;
+                if ($old && $old->id !== $inv->customer_id) {
+                    $createdByFaktur = AuditLog::where('event', 'customer_auto_created')->where('auditable_type', $old->getMorphClass())->where('auditable_id', $old->id)
+                        ->where('note', 'like', '%faktur%')->exists();
+                    if ($createdByFaktur) {
+                        $merger->merge($old, $inv->customer);
+                        $merged++;
+                    }
+                }
+                $d['invoice_id'] = $inv->id;
+                $d['customer_id'] = $inv->customer_id;
+                $row->update(['data' => $d]);
+                $linked++;
+            });
+        }
+
+        return ['linked' => $linked, 'merged' => $merged];
+    }
 }
