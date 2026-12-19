@@ -63,6 +63,7 @@
         <div class="brand-name">AVOS</div>
         <div class="brand-sub">Avitek Operations Suite</div>
       </div>
+      <button type="button" class="nav-close" data-nav-toggle aria-label="{{ __('Close menu') }}">&times;</button>
     </div>
     <nav class="nav">
       @foreach ($nav as $group => $items)
@@ -87,6 +88,7 @@
       <div class="roles">{{ $u->roles->map(fn ($r) => $r->name)->join(', ') }}</div>
     </div>
   </aside>
+  <div class="nav-backdrop" data-nav-toggle aria-hidden="true"></div>
   <div class="main">
     <header class="topbar">
       <button type="button" class="btn small menu-toggle" data-nav-toggle aria-label="{{ __('Menu') }}"><x-icon name="menu" width="18" height="18"/></button>

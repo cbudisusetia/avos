@@ -78,6 +78,8 @@ h1.mono { font-size: 22px; }
 }
 .topbar .spacer { flex: 1; }
 .btn.menu-toggle { display: none; }
+.nav-close, .nav-backdrop { display: none; }
+.nav-close { margin-left: auto; background: rgba(255, 255, 255, .12); color: #fff; border: 0; border-radius: 8px; width: 34px; height: 34px; font-size: 22px; line-height: 1; cursor: pointer; }
 .lang-switch a { padding: 4px 8px; border-radius: 6px; color: var(--muted); font-weight: 600; font-size: 12px; }
 .lang-switch a.on { background: var(--blue-soft); color: var(--blue); }
 .content { padding: 24px; max-width: 1320px; width: 100%; }
@@ -186,6 +188,9 @@ details.panel[open] summary { margin-bottom: 12px; }
 @media (max-width: 960px) {
   .sidebar { position: fixed; left: -260px; z-index: 20; transition: left .2s; }
   body.nav-open .sidebar { left: 0; }
+  .nav-close { display: inline-flex; align-items: center; justify-content: center; }
+  body.nav-open .nav-backdrop { display: block; position: fixed; inset: 0; background: rgba(11, 37, 69, .45); z-index: 19; }
+  body.nav-open { overflow: hidden; }
   .btn.menu-toggle { display: inline-flex; }
   .grid-3, .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .content { padding: 16px; }

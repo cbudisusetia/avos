@@ -5,6 +5,9 @@ document.addEventListener('click', function (e) {
     document.body.classList.toggle('nav-open');
     return;
   }
+  if (document.body.classList.contains('nav-open') && e.target.closest('.sidebar a[href]')) {
+    document.body.classList.remove('nav-open');
+  }
   var confirmEl = e.target.closest('[data-confirm]');
   if (confirmEl && !window.confirm(confirmEl.getAttribute('data-confirm'))) {
     e.preventDefault();
@@ -156,3 +159,7 @@ document.addEventListener('change', function (e) {
     apply();
   });
 })();
+
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') document.body.classList.remove('nav-open');
+});
