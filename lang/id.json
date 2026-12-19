@@ -1217,5 +1217,13 @@
     "Cancel PO now": "Batalkan PO sekarang",
     "Request cancellation": "Ajukan pembatalan",
     "Reserved stock is released and open payment terms are cancelled.": "Stok yang dipesan dilepas dan termin pembayaran yang belum ditagih dibatalkan.",
-    "Cancel customer PO :po": "Batalkan PO customer :po"
+    "Cancel customer PO :po": "Batalkan PO customer :po",
+    "Surat jalan": "Surat jalan",
+    "Edit surat jalan": "Ubah surat jalan",
+    "Surat jalan (optional)": "Surat jalan (opsional)",
+    "Vehicle / courier, plate no.": "Kendaraan / kurir, no. polisi",
+    "Vehicle / courier": "Kendaraan / kurir",
+    "Driver": "Sopir",
+    "Save and print": "Simpan dan cetak",
+    "Make surat jalan": "Buat surat jalan"
 }

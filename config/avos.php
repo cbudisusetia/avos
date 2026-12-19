@@ -52,7 +52,7 @@ return [
         'language' => env('WHATSAPP_TEMPLATE_LANGUAGE', 'id'),
     ],
 
-    'document_types' => ['QUO', 'PO', 'DO', 'PI', 'INV', 'BAST', 'GEN', 'RET'],
+    'document_types' => ['QUO', 'PO', 'DO', 'PI', 'INV', 'BAST', 'GEN', 'RET', 'SJ'],
 
     /*
     | Permission map: permission => roles allowed. Superuser is always allowed.

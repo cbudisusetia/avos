@@ -10,6 +10,16 @@
   </div>
   <div class="actions">
     @if($do->number)<a class="btn" href="{{ route('delivery.print', $do) }}" target="_blank">{{ __('Print / PDF') }}</a>@endif
+    @if($do->number && $do->status !== 'cancelled')
+      @if($do->sj_number)<a class="btn" href="{{ route('delivery.sj', $do) }}" target="_blank">{{ __('Surat jalan') }} {{ $do->sj_number }}</a>@endif
+      <details class="panel" style="display:inline-block"><summary>{{ $do->sj_number ? __('Edit surat jalan') : __('Surat jalan (optional)') }}</summary>
+        <form method="POST" action="{{ route('delivery.sj.store', $do) }}" class="stack" style="margin-top:8px">@csrf
+          <input type="date" name="sj_date" value="{{ ($do->sj_date ?? $do->date)->toDateString() }}" required aria-label="{{ __('Date') }}">
+          <input type="text" name="sj_vehicle" value="{{ $do->sj_vehicle }}" placeholder="{{ __('Vehicle / courier, plate no.') }}" aria-label="{{ __('Vehicle / courier') }}">
+          <input type="text" name="sj_driver" value="{{ $do->sj_driver }}" placeholder="{{ __('Driver') }}" aria-label="{{ __('Driver') }}">
+          <button class="btn small">{{ $do->sj_number ? __('Save and print') : __('Make surat jalan') }}</button>
+        </form></details>
+    @endif
     @if(in_array($do->status, ['issued', 'signed']))<a class="btn" href="{{ route('returns.create', ['delivery' => $do->id]) }}">{{ __('Return / RMA') }}</a>@endif
     @if($do->status === 'pending_approval' && $u->canDo('approvals.decide'))
       <form method="POST" action="{{ route('delivery.approve', $do) }}" class="inline">@csrf<button class="btn primary">{{ __('Approve below cost') }}</button></form>

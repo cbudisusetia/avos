@@ -85,7 +85,9 @@ class BastController extends Controller
             foreach ($units->get() as $u) {
                 $u->update(['warranty_start' => $date, 'warranty_end' => $u->product->warranty_months ? $date->copy()->addMonths($u->product->warranty_months) : null]);
             }
+            // BAST is optional: only POs with installation / professional services need one before the project counts as complete.
             $openOrders = $orderId ? $project->salesOrders()->whereNotIn('status', ['cancelled'])->whereKeyNot($orderId)
+                ->whereHas('lines', fn ($l) => $l->where('item_group', 'service'))
                 ->whereDoesntHave('basts', fn ($b) => $b->where('status', 'signed'))->exists() : false;
             $project->update(['bast_date' => $date] + ($openOrders ? [] : ['status' => 'bast_signed']));
             // Services are complete at BAST.

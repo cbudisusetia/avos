@@ -11,7 +11,7 @@ class DeliveryOrder extends Model
 
     protected $guarded = ['id'];
 
-    protected $casts = ['date' => 'date', 'signed_date' => 'date', 'sold_to' => 'array', 'deliver_to' => 'array', 'is_drop_ship' => 'boolean', 'below_cost_approved' => 'boolean', 'unpaid_override' => 'boolean'];
+    protected $casts = ['date' => 'date', 'signed_date' => 'date', 'sj_date' => 'date', 'sold_to' => 'array', 'deliver_to' => 'array', 'is_drop_ship' => 'boolean', 'below_cost_approved' => 'boolean', 'unpaid_override' => 'boolean'];
 
     public function customer() { return $this->belongsTo(Customer::class); }
     public function salesOrder() { return $this->belongsTo(SalesOrder::class); }

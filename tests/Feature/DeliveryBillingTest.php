@@ -78,6 +78,9 @@ class DeliveryBillingTest extends TestCase
 
         $do = DeliveryOrder::first();
         $this->assertSame('01/DO-AVT/XII/2026', $do->number);
+        $this->actingAs($this->ops)->post(route('delivery.sj.store', $do), ['sj_date' => '2026-12-18', 'sj_vehicle' => 'Grandmax B 1234 XYZ', 'sj_driver' => 'Joko'])->assertRedirect(route('delivery.sj', $do));
+        $this->assertSame('01/SJ-AVT/XII/2026', $do->fresh()->sj_number);
+        $this->actingAs($this->ops)->get(route('delivery.sj', $do))->assertOk()->assertSee('SURAT JALAN')->assertSee('Joko');
         $this->assertSame('issued', $do->status);
         $sold = StockUnit::where('status', 'delivered')->where('product_id', $this->x50->id)->pluck('serial_no')->sort()->values()->all();
         $this->assertSame(['SN-OLD1', 'SN-OLD2'], $sold);

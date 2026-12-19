@@ -196,6 +196,8 @@ Route::middleware('auth')->group(function () {
         Route::get('delivery/{delivery}', [DeliveryOrderController::class, 'show'])->name('delivery.show');
         Route::get('delivery/{delivery}/print', [DeliveryOrderController::class, 'print'])->name('delivery.print');
         Route::post('delivery/{delivery}/sign', [DeliveryOrderController::class, 'sign'])->name('delivery.sign');
+        Route::post('delivery/{delivery}/surat-jalan', [DeliveryOrderController::class, 'suratJalan'])->name('delivery.sj.store');
+        Route::get('delivery/{delivery}/surat-jalan', [DeliveryOrderController::class, 'printSuratJalan'])->name('delivery.sj');
         Route::post('delivery/{delivery}/cancel', [DeliveryOrderController::class, 'cancel'])->name('delivery.cancel');
     });
     Route::middleware('can:invoices.manage')->group(function () {

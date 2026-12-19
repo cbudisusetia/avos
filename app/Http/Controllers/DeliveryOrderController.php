@@ -71,6 +71,24 @@ class DeliveryOrderController extends Controller
         return view('delivery.show', ['do' => $delivery]);
     }
 
+    /** Optional surat jalan for this DO: gets its own SJ-AVT number once, can be reprinted. */
+    public function suratJalan(Request $request, DeliveryOrder $delivery, \App\Services\DocumentNumber $numbers)
+    {
+        abort_unless($delivery->number && $delivery->status !== 'cancelled', 404);
+        $data = $request->validate(['sj_date' => ['required', 'date'], 'sj_vehicle' => ['nullable', 'string', 'max:100'], 'sj_driver' => ['nullable', 'string', 'max:100']]);
+        $delivery->update($data + ['sj_number' => $delivery->sj_number ?: $numbers->next('SJ', \Illuminate\Support\Carbon::parse($data['sj_date']))]);
+
+        return redirect()->route('delivery.sj', $delivery);
+    }
+
+    public function printSuratJalan(DeliveryOrder $delivery)
+    {
+        abort_unless($delivery->sj_number, 404);
+        $delivery->load(['customer', 'salesOrder', 'project', 'lines.units']);
+
+        return view('delivery.surat-jalan', ['do' => $delivery]);
+    }
+
     public function print(DeliveryOrder $delivery)
     {
         abort_unless($delivery->number, 404);
