@@ -57,12 +57,11 @@
 <body>
 <div class="shell">
   <aside class="sidebar" aria-label="{{ __('Main menu') }}">
-    <div class="brand">
-      <div class="brand-badge" aria-hidden="true">AV</div>
-      <div>
-        <div class="brand-name">AVOS</div>
-        <div class="brand-sub">Avitek Operations Suite</div>
-      </div>
+    <div class="brand brand-logo">
+      <a href="{{ route('dashboard') }}" class="brand-link">
+        <img src="{{ asset('img/avion-logo-white.png') }}" alt="Avion Visi Teknologi" width="170" height="51">
+        <span class="brand-app"><strong>AVOS</strong> · Avitek Operations Suite</span>
+      </a>
       <button type="button" class="nav-close" data-nav-toggle aria-label="{{ __('Close menu') }}">&times;</button>
     </div>
     <nav class="nav">

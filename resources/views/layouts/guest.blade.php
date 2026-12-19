@@ -15,11 +15,10 @@
 <body>
 <main class="guest">
   <div class="guest-card">
-    <div class="brand">
-      <div class="brand-badge" aria-hidden="true">AV</div>
-      <div>
-        <div class="brand-name">AVOS</div>
-        <div class="brand-sub">Avitek Operations Suite</div>
+    <div class="brand brand-logo">
+      <div class="brand-link">
+        <img src="{{ asset('img/avion-logo.png') }}" alt="Avion Visi Teknologi" width="200" height="58">
+        <span class="brand-app"><strong>AVOS</strong> · Avitek Operations Suite</span>
       </div>
     </div>
     @include('partials.alerts')

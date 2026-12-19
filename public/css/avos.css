@@ -55,6 +55,13 @@ h1.mono { font-size: 22px; }
 }
 .brand-name { font-weight: 700; color: #fff; font-size: 16px; letter-spacing: .5px; }
 .brand-sub { font-size: 11px; color: #9FB3CF; }
+.brand-logo { align-items: flex-start; }
+.brand-link { display: flex; flex-direction: column; gap: 8px; text-decoration: none; }
+.brand-link img { display: block; height: auto; }
+.brand-app { font-size: 11.5px; color: #9FB3CF; letter-spacing: .2px; }
+.brand-app strong { color: #fff; font-weight: 700; letter-spacing: .5px; }
+.guest-card .brand-app { color: var(--muted); }
+.guest-card .brand-app strong { color: var(--navy); }
 .nav { padding: 4px 10px 16px; flex: 1; }
 .nav-group { margin-top: 14px; }
 .nav-group-title { font-size: 11px; text-transform: uppercase; letter-spacing: .8px; color: #8FA6C6; padding: 0 10px 6px; }
