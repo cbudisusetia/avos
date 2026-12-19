@@ -1249,5 +1249,7 @@
     "Upload on the customer PO page": "Unggah di halaman PO customer",
     "Upload on the DO page when signed": "Unggah di halaman DO setelah ditandatangani",
     "Upload on the BAST page when signed": "Unggah di halaman BAST setelah ditandatangani",
-    "Open document": "Buka"
+    "Open document": "Buka",
+    "Branch": "Cabang",
+    "SWIFT code": "Kode SWIFT"
 }

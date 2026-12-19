@@ -37,9 +37,11 @@ return [
         'whatsapp_template_digest' => 'avos_daily_reminder',
         'company_npwp' => '',
         'company_address' => 'Tanjung Duren, Jakarta Barat',
-        'bank_name' => '',
-        'bank_account_no' => '',
+        'bank_name' => 'Bank Mandiri',
+        'bank_branch' => 'Jakarta Sunter Permai',
+        'bank_account_no' => '1200014655778',
         'bank_account_name' => 'PT Avion Visi Teknologi',
+        'bank_swift' => 'BMRIIDJA',
     ],
 
     // WhatsApp Cloud API (Meta). Keep driver "log" until Meta Business is verified

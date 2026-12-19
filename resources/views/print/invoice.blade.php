@@ -17,7 +17,7 @@
     <tr><td>Grand total</td><td class="num">{{ idr($inv->total) }}</td></tr>
   </table>
   <div class="box" style="margin-top:12px"><h4>Payment</h4>
-    <div>Please transfer to {{ \App\Models\Setting::get('bank_name') }} {{ \App\Models\Setting::get('bank_account_no') }} a/n {{ \App\Models\Setting::get('bank_account_name') }}.</div>
+    <div>Please transfer to {{ \App\Models\Setting::get('bank_name') }}@if(\App\Models\Setting::get('bank_branch')) ({{ \App\Models\Setting::get('bank_branch') }})@endif, account no. <strong>{{ \App\Models\Setting::get('bank_account_no') }}</strong> a/n {{ \App\Models\Setting::get('bank_account_name') }}@if(\App\Models\Setting::get('bank_swift')) · SWIFT {{ \App\Models\Setting::get('bank_swift') }}@endif.</div>
     @if($inv->pph23 > 0 || $inv->pph22 > 0)<div>Tax withheld by customer (please send bukti potong): @if($inv->pph23 > 0) PPh 23 {{ idr($inv->pph23) }} @endif @if($inv->pph22 > 0) PPh 22 {{ idr($inv->pph22) }} @endif</div>@endif
     @if($inv->ppn_collected_by_customer > 0)<div>PPN collected and paid by customer (WAPU): {{ idr($inv->ppn_collected_by_customer) }}</div>@endif
     <div>Amount to pay: <strong>{{ idr($inv->expected_payment) }}</strong></div>

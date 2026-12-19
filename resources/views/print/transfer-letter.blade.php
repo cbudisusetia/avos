@@ -18,9 +18,10 @@
     </table>
     <p>Mohon pembayaran ditransfer ke rekening berikut:</p>
     <table style="width:70%">
-      <tr><td>Bank</td><td><strong>{{ $s('bank_name') }}</strong></td></tr>
+      <tr><td>Bank</td><td><strong>{{ $s('bank_name') }}</strong>@if($s('bank_branch')) · Cabang {{ $s('bank_branch') }}@endif</td></tr>
       <tr><td>Nomor rekening</td><td><strong>{{ $s('bank_account_no') }}</strong></td></tr>
       <tr><td>Atas nama</td><td><strong>{{ $s('bank_account_name') }}</strong></td></tr>
+      @if($s('bank_swift'))<tr><td>SWIFT code</td><td>{{ $s('bank_swift') }}</td></tr>@endif
     </table>
     @if($inv->pph23 > 0 || $inv->pph22 > 0)<p>Mohon bukti potong PPh dapat dikirimkan kepada kami setelah pembayaran.</p>@endif
     <p>Atas perhatian dan kerja samanya kami ucapkan terima kasih.</p>
