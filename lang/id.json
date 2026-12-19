@@ -1019,5 +1019,8 @@
     "Invoices not paid yet (one per line)": "Invoice yang belum lunas (satu per baris)",
     "These invoice numbers get \"Not paid yet\" ticked automatically when invoices are imported.": "Nomor invoice ini otomatis dicentang \"Belum lunas\" saat invoice diimpor.",
     ":n unpaid invoice number(s) saved.": ":n nomor invoice belum lunas disimpan.",
-    ":n imported invoice(s) changed to not paid.": ":n invoice yang sudah diimpor diubah menjadi belum lunas."
+    ":n imported invoice(s) changed to not paid.": ":n invoice yang sudah diimpor diubah menjadi belum lunas.",
+    "Send daily reminder email": "Kirim email pengingat harian",
+    "Send daily WhatsApp summary (when WhatsApp is set up)": "Kirim ringkasan WhatsApp harian (setelah WhatsApp disiapkan)",
+    "Off by default. Reminders always show on the dashboard in AVOS.": "Awalnya mati. Pengingat selalu tampil di dasbor AVOS."
 }
