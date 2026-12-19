@@ -1022,5 +1022,20 @@
     ":n imported invoice(s) changed to not paid.": ":n invoice yang sudah diimpor diubah menjadi belum lunas.",
     "Send daily reminder email": "Kirim email pengingat harian",
     "Send daily WhatsApp summary (when WhatsApp is set up)": "Kirim ringkasan WhatsApp harian (setelah WhatsApp disiapkan)",
-    "Off by default. Reminders always show on the dashboard in AVOS.": "Awalnya mati. Pengingat selalu tampil di dasbor AVOS."
+    "Off by default. Reminders always show on the dashboard in AVOS.": "Awalnya mati. Pengingat selalu tampil di dasbor AVOS.",
+    "No NPWP or NIK in this faktur.": "Faktur ini tidak memuat NPWP atau NIK.",
+    ":n faktur(s) imported: customer tax data updated.": ":n faktur diimpor: data pajak customer diperbarui.",
+    "Faktur Pajak PDF from Coretax": "Faktur Pajak PDF dari Coretax",
+    "Faktur Pajak (Coretax)": "Faktur Pajak (Coretax)",
+    "Faktur Pajak PDFs from Coretax": "Faktur Pajak PDF dari Coretax",
+    "AVOS customer": "Customer AVOS",
+    "new customer": "customer baru",
+    "Replacement": "Pengganti",
+    "Update ticked customers and invoices": "Perbarui customer dan invoice yang dicentang",
+    "NPWP, NITKU and tax address are copied from the faktur to the customer (DJP data). The faktur number and date are saved on the invoice in Referensi.": "NPWP, NITKU, dan alamat pajak disalin dari faktur ke data customer (data DJP). Nomor dan tanggal faktur disimpan di invoice yang tertulis di Referensi.",
+    "The invoice already has another faktur number.": "Invoice ini sudah punya nomor faktur lain.",
+    "Buyer name not found.": "Nama pembeli tidak ditemukan.",
+    "Buyer NPWP not found.": "NPWP pembeli tidak ditemukan.",
+    "Faktur date not found.": "Tanggal faktur tidak ditemukan.",
+    "Not a Coretax Faktur Pajak PDF.": "Bukan PDF Faktur Pajak dari Coretax."
 }

@@ -35,8 +35,8 @@ class ImportController extends Controller
     {
         $request->validate([
             'files' => ['required', 'array', 'max:20'],
-            'files.*' => ['file', 'max:51200', 'mimes:xlsx,xls,zip'],
-            'kind' => ['nullable', 'in:supplier_po,customer_invoice,project'],
+            'files.*' => ['file', 'max:51200', 'mimes:xlsx,xls,zip,pdf'],
+            'kind' => ['nullable', 'in:supplier_po,customer_invoice,project,faktur'],
         ]);
         $tmp = storage_path('app/import-tmp/'.Str::random(12));
         File::ensureDirectoryExists($tmp);
@@ -45,7 +45,7 @@ class ImportController extends Controller
             foreach ($request->file('files') as $upload) {
                 $name = $upload->getClientOriginalName();
                 if (Str::lower($upload->getClientOriginalExtension()) === 'zip') {
-                    $files += $this->unzip($upload->getRealPath(), $tmp);
+                    $files += $this->unzip($upload->getRealPath(), $tmp, $request->input('kind') === 'faktur' ? 'pdf' : 'xlsx?');
                 } else {
                     $path = $tmp.'/'.count($files).'.'.Str::lower($upload->getClientOriginalExtension());
                     copy($upload->getRealPath(), $path);
@@ -58,6 +58,7 @@ class ImportController extends Controller
             $batch = match ($request->input('kind')) {
                 'customer_invoice' => app(CustomerInvoiceImporter::class)->stage($files, $request->user()),
                 'project' => app(ProjectImporter::class)->stage($files, $request->user()),
+                'faktur' => app(\App\Services\Import\FakturImporter::class)->stage($files, $request->user()),
                 default => $this->importer->stage($files, $request->user()),
             };
         } finally {
@@ -100,7 +101,7 @@ class ImportController extends Controller
         return redirect()->route('imports.show', $batch)->with('status', __('Stock files read. Check the lines, then book them as opening stock.'));
     }
 
-    private function unzip(string $zipPath, string $tmp): array
+    private function unzip(string $zipPath, string $tmp, string $ext = 'xlsx?'): array
     {
         $zip = new ZipArchive;
         if ($zip->open($zipPath) !== true) {
@@ -110,7 +111,7 @@ class ImportController extends Controller
         for ($i = 0; $i < $zip->numFiles && $i < 2000; $i++) {
             $entry = $zip->getNameIndex($i);
             $base = basename($entry);
-            if (! preg_match('/\.xlsx?$/i', $base) || str_starts_with($base, '~$') || str_starts_with($entry, '__MACOSX')) {
+            if (! preg_match('/\.'.$ext.'$/i', $base) || str_starts_with($base, '~$') || str_starts_with($entry, '__MACOSX')) {
                 continue;
             }
             $path = $tmp.'/z'.$i.'.'.Str::lower(pathinfo($base, PATHINFO_EXTENSION));
@@ -194,11 +195,12 @@ class ImportController extends Controller
         $importer = match ($batch->kind) {
             'customer_invoice' => app(CustomerInvoiceImporter::class),
             'project' => app(ProjectImporter::class),
+            'faktur' => app(\App\Services\Import\FakturImporter::class),
             default => $this->importer,
         };
         foreach ($batch->rows()->whereIn('id', $data['rows'])->whereIn('status', ['pending', 'skipped'])->get() as $row) {
             try {
-                $batch->kind === 'project' ? $importer->confirm($row, $request->user()) : $importer->confirm($row, $request->user(), in_array($row->id, $open, true));
+                in_array($batch->kind, ['project', 'faktur'], true) ? $importer->confirm($row, $request->user()) : $importer->confirm($row, $request->user(), in_array($row->id, $open, true));
                 $done++;
             } catch (ValidationException $e) {
                 $errors[] = $row->file_name.': '.collect($e->errors())->flatten()->first();
@@ -208,6 +210,7 @@ class ImportController extends Controller
         $back = back()->with('status', match ($batch->kind) {
             'customer_invoice' => __(':n invoice(s) imported.', ['n' => $done]),
             'project' => __(':n project(s) imported.', ['n' => $done]),
+            'faktur' => __(':n faktur(s) imported: customer tax data updated.', ['n' => $done]),
             default => __(':n PO(s) imported.', ['n' => $done]),
         });
 
