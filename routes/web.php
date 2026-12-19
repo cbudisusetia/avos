@@ -34,6 +34,7 @@ use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\CustomerReturnController;
 use App\Http\Controllers\DemoLoanController;
 use App\Http\Controllers\NoteController;
+use App\Http\Controllers\StockAdjustmentController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\WarehouseController;
 use Illuminate\Support\Facades\Route;
@@ -60,6 +61,11 @@ Route::middleware('auth')->group(function () {
         Route::get('returns/{return}/print', [CustomerReturnController::class, 'print'])->name('returns.print');
         Route::post('returns/{return}/units/{unit}', [CustomerReturnController::class, 'resolve'])->name('returns.resolve');
     });
+    Route::middleware('can:stock.adjust')->group(function () {
+        Route::get('stock-adjustments/create', [StockAdjustmentController::class, 'create'])->name('stock-adjustments.create');
+        Route::post('stock-adjustments', [StockAdjustmentController::class, 'store'])->name('stock-adjustments.store');
+    });
+    Route::post('stock-adjustments/{adjustment}/decide', [StockAdjustmentController::class, 'decide'])->middleware('can:approvals.decide')->name('stock-adjustments.decide');
     Route::middleware('can:demo.manage')->group(function () {
         Route::get('demo', [DemoLoanController::class, 'index'])->name('demo.index');
         Route::get('demo/create', [DemoLoanController::class, 'create'])->name('demo.create');
@@ -251,6 +257,8 @@ Route::middleware('auth')->group(function () {
         Route::post('stock/debts', [StockDebtController::class, 'store'])->name('stock-debts.store');
         Route::put('stock/debts/{debt}', [StockDebtController::class, 'update'])->name('stock-debts.update');
         Route::post('stock/debts/{debt}/settle', [StockDebtController::class, 'settle'])->name('stock-debts.settle');
+        Route::get('stock/adjustments', [StockAdjustmentController::class, 'index'])->name('stock-adjustments.index');
+        Route::get('stock/adjustments/{adjustment}', [StockAdjustmentController::class, 'show'])->whereNumber('adjustment')->name('stock-adjustments.show');
         Route::get('stock/{product}', [StockController::class, 'show'])->name('stock.show');
     });
 

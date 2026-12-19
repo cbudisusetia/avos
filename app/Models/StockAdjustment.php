@@ -15,4 +15,5 @@ class StockAdjustment extends Model
 
     public function lines() { return $this->hasMany(StockAdjustmentLine::class); }
     public function creator() { return $this->belongsTo(User::class, 'created_by'); }
+    public function approver() { return $this->belongsTo(User::class, 'approved_by'); }
 }

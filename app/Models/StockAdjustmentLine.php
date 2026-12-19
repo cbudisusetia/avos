@@ -14,4 +14,5 @@ class StockAdjustmentLine extends Model
 
     public function adjustment() { return $this->belongsTo(StockAdjustment::class, 'stock_adjustment_id'); }
     public function product() { return $this->belongsTo(Product::class); }
+    public function unit() { return $this->belongsTo(StockUnit::class, 'stock_unit_id'); }
 }
