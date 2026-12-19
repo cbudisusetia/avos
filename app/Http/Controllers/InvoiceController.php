@@ -24,7 +24,7 @@ class InvoiceController extends Controller
             ->latest('date')->latest('id')->paginate(25)->withQueryString();
         $toInvoice = SalesOrder::with('customer')->whereIn('status', ['delivered', 'partial_delivered', 'open'])
             ->whereHas('lines', fn ($l) => $l->whereColumn('qty_invoiced', '<', 'qty_delivered'))->latest('id')->limit(30)->get();
-        $outstanding = Invoice::where('type', 'invoice')->whereIn('status', ['issued', 'partial'])->selectRaw('sum(expected_payment - paid_amount) as bal')->value('bal');
+        $outstanding = Invoice::where('type', 'invoice')->whereIn('status', ['issued', 'partial'])->selectRaw('sum(expected_payment - paid_amount - credit_amount) as bal')->value('bal');
 
         return view('invoices.index', compact('invoices', 'toInvoice', 'outstanding'));
     }

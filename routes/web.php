@@ -31,6 +31,7 @@ use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\SettingController;
 use App\Http\Controllers\SupplierController;
+use App\Http\Controllers\CustomerReturnController;
 use App\Http\Controllers\DemoLoanController;
 use App\Http\Controllers\NoteController;
 use App\Http\Controllers\UserController;
@@ -51,6 +52,14 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
+    Route::middleware('can:delivery.manage')->group(function () {
+        Route::get('returns', [CustomerReturnController::class, 'index'])->name('returns.index');
+        Route::get('returns/create', [CustomerReturnController::class, 'create'])->name('returns.create');
+        Route::post('returns', [CustomerReturnController::class, 'store'])->name('returns.store');
+        Route::get('returns/{return}', [CustomerReturnController::class, 'show'])->name('returns.show');
+        Route::get('returns/{return}/print', [CustomerReturnController::class, 'print'])->name('returns.print');
+        Route::post('returns/{return}/units/{unit}', [CustomerReturnController::class, 'resolve'])->name('returns.resolve');
+    });
     Route::middleware('can:demo.manage')->group(function () {
         Route::get('demo', [DemoLoanController::class, 'index'])->name('demo.index');
         Route::get('demo/create', [DemoLoanController::class, 'create'])->name('demo.create');

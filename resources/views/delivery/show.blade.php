@@ -10,6 +10,7 @@
   </div>
   <div class="actions">
     @if($do->number)<a class="btn" href="{{ route('delivery.print', $do) }}" target="_blank">{{ __('Print / PDF') }}</a>@endif
+    @if(in_array($do->status, ['issued', 'signed']))<a class="btn" href="{{ route('returns.create', ['delivery' => $do->id]) }}">{{ __('Return / RMA') }}</a>@endif
     @if($do->status === 'pending_approval' && $u->canDo('approvals.decide'))
       <form method="POST" action="{{ route('delivery.approve', $do) }}" class="inline">@csrf<button class="btn primary">{{ __('Approve below cost') }}</button></form>
       <details class="panel" style="display:inline-block"><summary>{{ __('Reject') }}</summary><form method="POST" action="{{ route('delivery.reject', $do) }}" class="stack" style="margin-top:8px">@csrf<textarea name="note" required aria-label="{{ __('Reason') }}" placeholder="{{ __('Reason') }}"></textarea><button class="btn small danger">{{ __('Reject') }}</button></form></details>

@@ -18,6 +18,7 @@
       ['receiving.index', __('Receive goods'), 'truck', $u->canDo('stock.receive'), 'receiving.*'],
       ['stock.index', __('Stock'), 'box', $u->canDo('stock.browse'), 'stock.*'],
       ['delivery.index', __('Delivery orders'), 'truck', $u->canDo('delivery.manage'), 'delivery.*'],
+      ['returns.index', __('Returns / RMA'), 'list', $u->canDo('delivery.manage'), 'returns.*'],
       ['invoices.index', __('Invoices'), 'receipt', $u->canDo('invoices.manage'), 'invoices.*'],
       ['payments.index', __('Customer payments'), 'list', $u->canDo('payments.manage'), 'payments.*'],
       ['coretax.index', __('Coretax export'), 'file', $u->canDo('faktur.export'), 'coretax.*'],

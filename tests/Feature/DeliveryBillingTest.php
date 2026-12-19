@@ -252,6 +252,60 @@ class DeliveryBillingTest extends TestCase
         $this->assertEquals(1, $o->fresh()->lines->firstWhere('item_group', 'service')->qty_delivered);
     }
 
+    public function test_returns_rma_replace_and_credit_note(): void
+    {
+        $this->stock($this->x50, ['A1', 'A2'], 20000000, '2026-10-01');
+        $this->stock($this->x50, ['S1'], 20000000, '2026-11-15');
+        StockUnit::create(['product_id' => $this->cable->id, 'qty' => 50, 'status' => 'in_stock', 'unit_cost' => 50000, 'received_date' => '2026-09-01']);
+        $o = $this->order();
+        $this->actingAs($this->ops)->post('/delivery', ['sales_order_id' => $o->id, 'date' => '2026-12-18', 'method' => 'direct',
+            'lines' => [$this->line($o, 'X50')->id => ['qty' => 2], $this->line($o, 'CAB')->id => ['qty' => 10]]])->assertRedirect();
+        $do = DeliveryOrder::first();
+        $this->actingAs($this->ops)->post("/orders/{$o->id}/invoice", ['date' => '2026-12-18'])->assertRedirect();
+        $inv = Invoice::where('type', 'invoice')->first();
+        $a1 = StockUnit::where('serial_no', 'A1')->first();
+        $a2 = StockUnit::where('serial_no', 'A2')->first();
+        $s1 = StockUnit::where('serial_no', 'S1')->first();
+        $this->assertSame(['delivered', 'delivered', 'in_stock'], [$a1->status, $a2->status, $s1->status]);
+
+        // RMA: A1 taken in, principal swaps it for a new serial that goes back to the customer.
+        $this->actingAs($this->ops)->post('/returns', ['delivery_order_id' => $do->id, 'date' => '2026-12-20', 'resolution' => 'rma', 'reason' => 'Mati total',
+            'items' => [$a1->id => 1]])->assertRedirect();
+        $rma = \App\Models\CustomerReturn::firstOrFail();
+        $this->assertSame('01/RET-AVT/XII/2026', $rma->number);
+        $this->assertSame(['in_service', 'open'], [$a1->fresh()->status, $rma->status]);
+        $row = $rma->units()->first();
+        $this->actingAs($this->ops)->post(route('returns.resolve', [$rma, $row]), ['result' => 'swapped', 'serial_no' => 'NEW1', 'resolved_date' => '2027-01-10'])->assertRedirect();
+        $new = StockUnit::where('serial_no', 'NEW1')->firstOrFail();
+        $this->assertSame(['delivered', $this->customer->id], [$new->status, $new->customer_id]);
+        $this->assertSame('written_off', $a1->fresh()->status);
+        $this->assertSame('closed', $rma->fresh()->status);
+
+        // Replace now: A2 swapped with S1 from stock, same warranty end; A2 waits for the claim.
+        $this->actingAs($this->ops)->post('/returns', ['delivery_order_id' => $do->id, 'date' => '2026-12-21', 'resolution' => 'replace', 'reason' => 'Dead pixel',
+            'items' => [$a2->id => 1], 'replacement' => [$a2->id => $s1->id]])->assertRedirect();
+        $s1->refresh();
+        $this->assertSame(['delivered', $this->customer->id, $a2->warranty_end?->toDateString()], [$s1->status, $s1->customer_id, $s1->warranty_end?->toDateString()]);
+        $this->assertSame(['in_service', null], [$a2->fresh()->status, $a2->fresh()->customer_id]);
+
+        // Credit: 3 of the 10 cables back to stock, nota retur on the invoice. Warehouse may not credit.
+        $cable = StockUnit::where('product_id', $this->cable->id)->where('status', 'delivered')->firstOrFail();
+        $wh = $this->userWithRoles(['warehouse']);
+        $this->actingAs($wh)->post('/returns', ['delivery_order_id' => $do->id, 'date' => '2026-12-22', 'resolution' => 'credit', 'reason' => 'Lebih',
+            'items' => [$cable->id => 3], 'invoice_id' => $inv->id])->assertForbidden();
+        $balance = $inv->balance();
+        $this->actingAs($this->ops)->post('/returns', ['delivery_order_id' => $do->id, 'date' => '2026-12-22', 'resolution' => 'credit', 'reason' => 'Lebih',
+            'items' => [$cable->id => 3], 'invoice_id' => $inv->id])->assertRedirect();
+        $this->assertEquals(7, $cable->fresh()->qty);
+        $this->assertEquals(1, StockUnit::where('product_id', $this->cable->id)->where('status', 'in_stock')->where('qty', 3)->count());
+        $ret = \App\Models\CustomerReturn::where('resolution', 'credit')->firstOrFail();
+        $this->assertEquals(300000, $ret->credit_amount);
+        $this->assertEquals(33000, $ret->credit_ppn); // 11% effective
+        $this->assertEquals(round($balance - 333000, 2), $inv->fresh()->balance());
+        $this->actingAs($this->ops)->get(route('returns.print', $ret))->assertOk()->assertSee('NOTA RETUR');
+        $this->actingAs($this->ops)->get(route('returns.index'))->assertOk();
+    }
+
     public function test_cancel_do_returns_units_superuser_only(): void
     {
         $this->stock($this->x50, ['C1'], 20000000);

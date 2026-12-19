@@ -29,6 +29,7 @@
   <div class="card stat"><div class="label">{{ __('Total incl. PPN') }}</div><div class="value" style="font-size:20px">{{ idr($inv->total) }}</div></div>
   <div class="card stat"><div class="label">{{ __('Expected payment') }}</div><div class="value" style="font-size:20px">{{ idr($inv->expected_payment) }}</div></div>
   <div class="card stat"><div class="label">{{ __('Paid') }}</div><div class="value" style="font-size:20px">{{ idr($inv->paid_amount) }}</div></div>
+  @if((float) $inv->credit_amount > 0)<div class="card stat"><div class="label">{{ __('Credit (nota retur)') }}</div><div class="value" style="font-size:20px">{{ idr($inv->credit_amount) }}</div></div>@endif
   <div class="card stat"><div class="label">{{ __('Balance') }}</div><div class="value" style="font-size:20px">{{ idr(max($inv->balance(), 0)) }}</div></div>
 </div>
 

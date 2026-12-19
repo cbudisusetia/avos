@@ -27,7 +27,7 @@ class Invoice extends Model
 
     public function isProforma(): bool { return $this->type === 'proforma'; }
 
-    public function balance(): float { return round((float) $this->expected_payment - (float) $this->paid_amount, 2); }
+    public function balance(): float { return round((float) $this->expected_payment - (float) $this->paid_amount - (float) $this->credit_amount, 2); }
 
     public function isOverdue(): bool { return in_array($this->status, ['issued', 'partial']) && $this->due_date->isPast() && ! $this->due_date->isToday(); }
 }

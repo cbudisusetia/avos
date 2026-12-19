@@ -17,4 +17,7 @@ class CustomerReturn extends Model
     public function deliveryOrder() { return $this->belongsTo(DeliveryOrder::class); }
     public function invoice() { return $this->belongsTo(Invoice::class); }
     public function units() { return $this->hasMany(CustomerReturnUnit::class); }
+    public function creator() { return $this->belongsTo(User::class, 'created_by'); }
+
+    public const RESOLUTIONS = ['restock', 'rma', 'replace', 'credit'];
 }

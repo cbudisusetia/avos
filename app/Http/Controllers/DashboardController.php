@@ -39,7 +39,7 @@ class DashboardController extends Controller
         $all = $user->isSuperuser() || $user->hasRole('operations');
         $mine = fn ($q) => $all ? $q : $q->where('sales_user_id', $user->id);
         $seesMoney = $all || $user->hasRole('sales');
-        $open = $mine(Invoice::where('type', 'invoice')->whereIn('status', ['issued', 'partial']))->get(['id', 'number', 'customer_id', 'due_date', 'expected_payment', 'paid_amount', 'status']);
+        $open = $mine(Invoice::where('type', 'invoice')->whereIn('status', ['issued', 'partial']))->get(['id', 'number', 'customer_id', 'due_date', 'expected_payment', 'paid_amount', 'credit_amount', 'status']);
         $today = now()->startOfDay();
         $aging = ['current' => 0, '1-30' => 0, '31-60' => 0, '60+' => 0];
         foreach ($open as $i) {
